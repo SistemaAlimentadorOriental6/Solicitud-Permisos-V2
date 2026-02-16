@@ -1,0 +1,489 @@
+---
+const empleados = [
+    {
+        nombre: "ADAN YAIR LOPEZ PEREA",
+        id: "11607248",
+        cargo: "OPERADOR",
+        iniciales: "AL",
+    },
+    {
+        nombre: "ADERLEY CASTANEDA POSADA",
+        id: "1038905448",
+        cargo: "OPERADOR",
+        iniciales: "AC",
+    },
+    {
+        nombre: "ADRIAN DE JESUS GIRALDO BEDOYA",
+        id: "1007380383",
+        cargo: "OPERADOR",
+        iniciales: "AG",
+    },
+    {
+        nombre: "ADRIAN FERNANDO FERNANDEZ VILLA",
+        id: "1001811542",
+        cargo: "OPERADOR",
+        iniciales: "AF",
+    },
+    {
+        nombre: "ALBARO DE JESUS ALZATE BORJA",
+        id: "1035853521",
+        cargo: "OPERADOR",
+        iniciales: "AA",
+    },
+    {
+        nombre: "ALEX PATINO BERRIO",
+        id: "1040050165",
+        cargo: "OPERADOR",
+        iniciales: "AP",
+    },
+    {
+        nombre: "ALEX YEISITH PADILLA ATENCIA",
+        id: "1066516550",
+        cargo: "OPERADOR",
+        iniciales: "AP",
+    },
+    {
+        nombre: "ALEXANDER CHAYANNE LONDONO HERNANDEZ",
+        id: "1017201884",
+        cargo: "OPERADOR",
+        iniciales: "AL",
+    },
+];
+---
+
+<div id="modal-seleccionar-empleado" class="modal-overlay">
+    <div class="modal-container-emp shadow-premium">
+        <!-- Header -->
+        <header class="modal-header-emp">
+            <div class="header-main-emp">
+                <div class="header-icon-emp">
+                    <svg
+                        width="22"
+                        height="22"
+                        viewBox="0 0 24 24"
+                        fill="none"
+                        stroke="currentColor"
+                        stroke-width="2.5"
+                    >
+                        <path d="M16 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"
+                        ></path>
+                        <circle cx="9" cy="7" r="4"></circle>
+                        <line x1="19" y1="8" x2="19" y2="14"></line>
+                        <line x1="16" y1="11" x2="22" y2="11"></line>
+                    </svg>
+                </div>
+                <div class="header-text-emp">
+                    <h2>Seleccionar Empleado</h2>
+                    <p>
+                        Busca y selecciona un empleado para continuar la
+                        solicitud
+                    </p>
+                </div>
+            </div>
+            <button id="close-modal-emp" class="btn-close-minimal-emp">
+                <svg
+                    width="20"
+                    height="20"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="3"
+                >
+                    <line x1="18" y1="6" x2="6" y2="18"></line>
+                    <line x1="6" y1="6" x2="18" y2="18"></line>
+                </svg>
+            </button>
+        </header>
+
+        <!-- Search Bar -->
+        <div class="search-container-emp">
+            <div class="search-box-emp">
+                <svg
+                    width="18"
+                    height="18"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="3"
+                >
+                    <circle cx="11" cy="11" r="8"></circle>
+                    <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+                </svg>
+                <input
+                    type="text"
+                    placeholder="Buscar por nombre, cédula o cargo..."
+                />
+            </div>
+        </div>
+
+        <!-- Employee List -->
+        <div class="employee-list-scroll">
+            {
+                empleados.map((emp) => (
+                    <div class="employee-item">
+                        <div class="emp-avatar">{emp.iniciales}</div>
+                        <div class="emp-details">
+                            <span class="emp-name">{emp.nombre}</span>
+                            <div class="emp-meta">
+                                <span class="emp-id">
+                                    <svg
+                                        width="12"
+                                        height="12"
+                                        viewBox="0 0 24 24"
+                                        fill="none"
+                                        stroke="currentColor"
+                                        stroke-width="2.5"
+                                    >
+                                        <>
+                                            <rect
+                                                x="3"
+                                                y="11"
+                                                width="18"
+                                                height="11"
+                                                rx="2"
+                                                ry="2"
+                                            />
+                                            <path d="M7 11V7a5 5 0 0 1 10 0v4" />
+                                        </>
+                                    </svg>
+                                    {emp.id}
+                                </span>
+                                <span class="emp-role">
+                                    <svg
+                                        width="12"
+                                        height="12"
+                                        viewBox="0 0 24 24"
+                                        fill="none"
+                                        stroke="currentColor"
+                                        stroke-width="2.5"
+                                    >
+                                        <>
+                                            <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2" />
+                                            <circle cx="12" cy="7" r="4" />
+                                        </>
+                                    </svg>
+                                    {emp.cargo}
+                                </span>
+                            </div>
+                        </div>
+                    </div>
+                ))
+            }
+        </div>
+
+        <!-- Footer -->
+        <footer class="modal-footer-emp">
+            <span class="emp-count">568 EMPLEADOS ENCONTRADOS</span>
+            <button id="cancel-modal-emp" class="btn-cancel-emp"
+                >Cancelar</button
+            >
+        </footer>
+    </div>
+</div>
+
+<style>
+    .modal-overlay {
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        background: rgba(0, 0, 0, 0.45);
+        backdrop-filter: blur(12px);
+        z-index: 10000;
+        display: none;
+        align-items: center;
+        justify-content: center;
+        padding: 20px;
+        opacity: 0;
+        transition: all 0.3s ease;
+    }
+
+    .modal-overlay.active {
+        display: flex;
+        opacity: 1;
+    }
+
+    .modal-container-emp {
+        background: white;
+        width: 100%;
+        max-width: 750px;
+        height: 850px;
+        max-height: 92vh;
+        border-radius: 40px;
+        display: flex;
+        flex-direction: column;
+        overflow: hidden;
+        transform: scale(0.95);
+        transition: transform 0.4s cubic-bezier(0.34, 1.56, 0.64, 1);
+        padding: 40px;
+    }
+
+    .modal-overlay.active .modal-container-emp {
+        transform: scale(1);
+    }
+
+    /* Header Styles */
+    .modal-header-emp {
+        display: flex;
+        justify-content: space-between;
+        align-items: flex-start;
+        margin-bottom: 30px;
+    }
+
+    .header-main-emp {
+        display: flex;
+        gap: 15px;
+        align-items: center;
+    }
+
+    .header-icon-emp {
+        width: 48px;
+        height: 48px;
+        background: #f0fdf4;
+        color: var(--color-primario);
+        border-radius: 14px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+    }
+
+    .header-text-emp h2 {
+        margin: 0;
+        font-size: 1.6rem;
+        font-weight: 950;
+        color: #1e293b;
+        letter-spacing: -1px;
+    }
+
+    .header-text-emp p {
+        margin: 0;
+        font-size: 0.85rem;
+        font-weight: 700;
+        color: #94a3b8;
+    }
+
+    .btn-close-minimal-emp {
+        width: 36px;
+        height: 36px;
+        background: #f8fafc;
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        border: none;
+        color: #94a3b8;
+        cursor: pointer;
+        transition: all 0.2s ease;
+    }
+
+    .btn-close-minimal-emp:hover {
+        background: #f1f5f9;
+        color: #ef4444;
+    }
+
+    /* Search Bar Styles */
+    .search-container-emp {
+        margin-bottom: 25px;
+    }
+
+    .search-box-emp {
+        width: 100%;
+        height: 60px;
+        background: #f8fafc;
+        border: 2px solid var(--color-primario-soft);
+        border-radius: 18px;
+        display: flex;
+        align-items: center;
+        padding: 0 25px;
+        gap: 15px;
+        color: var(--color-primario);
+        transition: all 0.2s ease;
+    }
+
+    .search-box-emp:focus-within {
+        background: white;
+        box-shadow: 0 0 0 5px rgba(76, 194, 83, 0.05);
+    }
+
+    .search-box-emp input {
+        border: none;
+        background: transparent;
+        outline: none;
+        width: 100%;
+        font-size: 1rem;
+        font-weight: 800;
+        color: #1e293b;
+    }
+
+    .search-box-emp input::placeholder {
+        color: #94a3b8;
+    }
+
+    /* List Styles */
+    .employee-list-scroll {
+        flex: 1;
+        overflow-y: auto;
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+        padding-right: 10px;
+    }
+
+    .employee-list-scroll::-webkit-scrollbar {
+        width: 6px;
+    }
+
+    .employee-list-scroll::-webkit-scrollbar-track {
+        background: #f1f5f9;
+        border-radius: 10px;
+    }
+
+    .employee-list-scroll::-webkit-scrollbar-thumb {
+        background: #cbd5e1;
+        border-radius: 10px;
+    }
+
+    .employee-item {
+        display: flex;
+        align-items: center;
+        gap: 20px;
+        padding: 18px 25px;
+        background: white;
+        border-radius: 20px;
+        border: 1px solid #f1f5f9;
+        cursor: pointer;
+        transition: all 0.2s ease;
+    }
+
+    .employee-item:hover {
+        background: #fcfdfc;
+        border-color: var(--color-primario-soft);
+        transform: translateX(5px);
+    }
+
+    .emp-avatar {
+        width: 54px;
+        height: 54px;
+        background: #f8fafc;
+        border: 2px solid #f1f5f9;
+        color: #64748b;
+        border-radius: 16px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-weight: 950;
+        font-size: 1.1rem;
+    }
+
+    .employee-item:hover .emp-avatar {
+        background: var(--color-primario);
+        border-color: var(--color-primario);
+        color: white;
+    }
+
+    .emp-details {
+        display: flex;
+        flex-direction: column;
+        gap: 4px;
+    }
+
+    .emp-name {
+        font-size: 1rem;
+        font-weight: 950;
+        color: #1e293b;
+        letter-spacing: -0.5px;
+    }
+
+    .emp-meta {
+        display: flex;
+        gap: 20px;
+        align-items: center;
+    }
+
+    .emp-id,
+    .emp-role {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        font-size: 0.75rem;
+        font-weight: 800;
+        color: #94a3b8;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+    }
+
+    .emp-id svg,
+    .emp-role svg {
+        opacity: 0.7;
+    }
+
+    /* Footer Styles */
+    .modal-footer-emp {
+        margin-top: 30px;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+    }
+
+    .emp-count {
+        font-size: 0.75rem;
+        font-weight: 950;
+        color: #cbd5e1;
+        letter-spacing: 1px;
+    }
+
+    .btn-cancel-emp {
+        background: transparent;
+        border: none;
+        font-size: 0.9rem;
+        font-weight: 950;
+        color: #64748b;
+        cursor: pointer;
+        padding: 10px 20px;
+        transition: color 0.2s ease;
+    }
+
+    .btn-cancel-emp:hover {
+        color: #1e293b;
+    }
+</style>
+
+<script>
+    const setupModalEmp = () => {
+        const modalEmp = document.getElementById("modal-seleccionar-empleado");
+        const closeBtnEmp = document.getElementById("close-modal-emp");
+        const cancelBtnEmp = document.getElementById("cancel-modal-emp");
+
+        if (!modalEmp) return;
+
+        function openModalEmp() {
+            modalEmp?.classList.add("active");
+            document.body.style.overflow = "hidden";
+        }
+
+        function closeModalEmp() {
+            modalEmp?.classList.remove("active");
+            document.body.style.overflow = "auto";
+        }
+
+        closeBtnEmp?.addEventListener("click", closeModalEmp);
+        cancelBtnEmp?.addEventListener("click", closeModalEmp);
+        modalEmp?.addEventListener("click", (e) => {
+            if (e.target === modalEmp) closeModalEmp();
+        });
+
+        // Escuchar evento global para abrir modal de empleados
+        window.removeEventListener(
+            "open-modal-seleccionar-empleado",
+            (window as any)._onOpenModalEmp,
+        );
+        (window as any)._onOpenModalEmp = openModalEmp;
+        window.addEventListener(
+            "open-modal-seleccionar-empleado",
+            openModalEmp,
+        );
+    };
+
+    document.addEventListener("astro:page-load", setupModalEmp);
+</script>

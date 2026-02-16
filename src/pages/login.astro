@@ -1,0 +1,500 @@
+---
+import LayoutPrincipal from "../layouts/LayoutPrincipal.astro";
+import EntradaTexto from "../components/ui/EntradaTexto.astro";
+import BotonPrincipal from "../components/ui/BotonPrincipal.astro";
+---
+
+<LayoutPrincipal titulo="Iniciar Sesión">
+    <main class="pantalla-login">
+        <div class="tarjeta-login animar-entrada">
+            <!-- Sección Izquierda: Visual -->
+            <section class="seccion-visual">
+                <div class="capa-gradiente"></div>
+                <div class="contenido-visual">
+                    <div class="marca-agua">
+                        <div class="logo-fila">
+                            <img
+                                src="/LOGOSAO6.svg"
+                                alt="Logo SAO6"
+                                width="32"
+                                height="32"
+                                style="filter: brightness(0) invert(1);"
+                            />
+                            <span class="logo-texto">SAO6</span>
+                        </div>
+                    </div>
+                    <div class="texto-hero">
+                        <h1>Solicitud de <span>Permisos</span></h1>
+                        <p class="descripcion-hero">
+                            Realiza tus solicitudes de permiso para los
+                            colaboradores de SAO6
+                        </p>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Sección Derecha: Formulario -->
+            <section class="seccion-formulario">
+                <div class="contenedor-formulario">
+                    <div class="encabezado">
+                        <span class="nombre-app">SAO6</span>
+                        <h2>
+                            ¡Bienvenido! <span class="emoji-saludo">👋</span>
+                        </h2>
+                        <p>Ingresa tus datos para continuar.</p>
+                    </div>
+
+                    <form id="formulario-login">
+                        <div class="campo-login">
+                            <label for="usuario">Código</label>
+                            <EntradaTexto
+                                tipo="text"
+                                id="usuario"
+                                nombre="usuario"
+                                placeholder="Ingresa tu código"
+                                modoEntrada="numeric"
+                                patron="[0-9]*"
+                                autocomplete="username"
+                                requerido={false}
+                            />
+                        </div>
+                        <div class="campo-login">
+                            <label for="password">Cédula</label>
+                            <EntradaTexto
+                                tipo="password"
+                                id="password"
+                                nombre="password"
+                                placeholder="Ingresa tu cédula"
+                                modoEntrada="numeric"
+                                patron="[0-9]*"
+                                autocomplete="current-password"
+                                requerido={true}
+                            />
+                        </div>
+
+                        <div class="pie-formulario">
+                            <BotonPrincipal texto="CONTINUAR →" />
+                        </div>
+                    </form>
+                </div>
+            </section>
+        </div>
+    </main>
+</LayoutPrincipal>
+
+<script>
+    import { toastService } from "../utils/toast";
+    import { authService } from "../services/api.service";
+    import { navigate } from "astro:transitions/client";
+
+    // Bandera para prevenir inicializaciones múltiples
+    let isLoginInitialized = false;
+
+    // Referencias para cleanup
+    let formSubmitHandler: ((e: Event) => Promise<void>) | null = null;
+    let keyPressHandlers = new Map<HTMLElement, (e: KeyboardEvent) => void>();
+
+    function cleanupLoginHandlers() {
+        const form = document.getElementById(
+            "formulario-login",
+        ) as HTMLFormElement;
+        const inputUsuario = document.getElementById(
+            "usuario",
+        ) as HTMLInputElement;
+        const inputPassword = document.getElementById(
+            "password",
+        ) as HTMLInputElement;
+
+        // Remover event listeners previos
+        if (formSubmitHandler && form) {
+            form.removeEventListener("submit", formSubmitHandler as any);
+            formSubmitHandler = null;
+        }
+
+        if (inputUsuario) {
+            const handler = keyPressHandlers.get(inputUsuario);
+            if (handler) {
+                inputUsuario.removeEventListener("keypress", handler);
+                keyPressHandlers.delete(inputUsuario);
+            }
+        }
+
+        if (inputPassword) {
+            const handler = keyPressHandlers.get(inputPassword);
+            if (handler) {
+                inputPassword.removeEventListener("keypress", handler);
+                keyPressHandlers.delete(inputPassword);
+            }
+        }
+    }
+
+    function initializeLogin() {
+        // Solo ejecutar en la página de login
+        if (!window.location.pathname.startsWith("/login")) {
+            isLoginInitialized = false;
+            return;
+        }
+
+        // Prevenir múltiples inicializaciones en la misma visita
+        if (isLoginInitialized) {
+            return;
+        }
+
+        // Verificar si ya hay sesión
+        const sessionUser = authService.getUserSession();
+        if (sessionUser) {
+            // Si tiene área asignada, es personal administrativo/operativo que va al panel
+            const esAdmin = !!sessionUser.area;
+            navigate(esAdmin ? "/admin/panel-general" : "/inicio");
+            return;
+        }
+
+        // Ocultar loader
+        if (window.hideLoader) {
+            window.hideLoader();
+        }
+
+        // Obtener referencias del DOM
+        const form = document.getElementById(
+            "formulario-login",
+        ) as HTMLFormElement;
+        const inputUsuario = document.getElementById(
+            "usuario",
+        ) as HTMLInputElement;
+        const inputPassword = document.getElementById(
+            "password",
+        ) as HTMLInputElement;
+        const btnSubmit = form?.querySelector("button");
+
+        if (!form || !inputUsuario || !inputPassword || !btnSubmit) {
+            console.error("Login form elements not found");
+            return;
+        }
+
+        // Limpiar handlers previos por si acaso
+        cleanupLoginHandlers();
+
+        // Función para solo permitir números
+        const soloNumeros = (e: KeyboardEvent) => {
+            if (
+                !/[0-9]/.test(e.key) &&
+                e.key !== "Backspace" &&
+                e.key !== "Delete" &&
+                e.key !== "ArrowLeft" &&
+                e.key !== "ArrowRight" &&
+                e.key !== "Tab"
+            ) {
+                e.preventDefault();
+            }
+        };
+
+        // Guardar referencias para cleanup
+        keyPressHandlers.set(inputUsuario, soloNumeros);
+        keyPressHandlers.set(inputPassword, soloNumeros);
+
+        inputUsuario.addEventListener("keypress", soloNumeros);
+        inputPassword.addEventListener("keypress", soloNumeros);
+
+        // Handler del submit
+        formSubmitHandler = async (e: Event) => {
+            e.preventDefault();
+
+            const originalText = btnSubmit.innerHTML;
+            btnSubmit.innerHTML = '<span class="spinner-sao"></span>';
+            btnSubmit.disabled = true;
+
+            try {
+                const response = await fetch(
+                    "http://localhost:8080/api/login",
+                    {
+                        method: "POST",
+                        headers: {
+                            "Content-Type": "application/json",
+                        },
+                        body: JSON.stringify({
+                            codigo: inputUsuario.value,
+                            cedula: inputPassword.value,
+                        }),
+                    },
+                );
+
+                if (response.status === 401) {
+                    toastService.show("Código o cédula incorrectos", "error");
+                    return;
+                }
+
+                if (!response.ok) {
+                    throw new Error("Error del servidor");
+                }
+
+                const data = await response.json();
+                localStorage.setItem(
+                    "user_session",
+                    JSON.stringify(data.usuario),
+                );
+
+                // Limpiar antes de navegar
+                isLoginInitialized = false;
+                cleanupLoginHandlers();
+
+                // Redirigir según el tipo de usuario (Si tiene área va al panel admin)
+                const esAdmin = !!data.usuario.area;
+                navigate(esAdmin ? "/admin/panel-general" : "/inicio");
+            } catch (error: any) {
+                toastService.show("Intenta en un momento por favor", "error");
+            } finally {
+                btnSubmit.innerHTML = originalText;
+                btnSubmit.disabled = false;
+            }
+        };
+
+        form.addEventListener("submit", formSubmitHandler as any);
+        isLoginInitialized = true;
+    }
+
+    // Limpiar en before-swap
+    document.addEventListener("astro:before-swap", () => {
+        isLoginInitialized = false;
+        cleanupLoginHandlers();
+    });
+
+    // Inicializar cuando la página cargue
+    document.addEventListener("astro:page-load", initializeLogin);
+</script>
+
+<style>
+    .pantalla-login {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        min-height: 100vh;
+        padding: 10px;
+    }
+
+    .tarjeta-login {
+        display: flex;
+        width: 98%;
+        max-width: 1800px;
+        height: 96vh;
+        min-height: 600px;
+        background: white;
+        border-radius: 32px;
+        overflow: hidden;
+        box-shadow: 0 30px 60px -12px rgba(0, 0, 0, 0.15);
+    }
+
+    /* Sección Visual */
+    .seccion-visual {
+        flex: 1.1;
+        position: relative;
+        background-image: url("/Image_ojhdkxojhdkxojhd.png");
+        background-size: cover;
+        background-position: center;
+        padding: 40px;
+    }
+
+    .capa-gradiente {
+        position: absolute;
+        top: 0;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        background: linear-gradient(
+            to bottom,
+            rgba(0, 0, 0, 0.3),
+            rgba(0, 0, 0, 0.7)
+        );
+    }
+
+    .contenido-visual {
+        position: relative;
+        z-index: 2;
+        height: 100%;
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
+    }
+
+    .texto-hero h1 {
+        color: white;
+        font-size: 3.5rem;
+        line-height: 1;
+        margin-bottom: 20px;
+        letter-spacing: -1.5px;
+        font-weight: 800;
+    }
+
+    .texto-hero h1 span {
+        color: #4cc253;
+        display: inline-block;
+        font-weight: 900;
+        position: relative;
+    }
+
+    .texto-hero p {
+        color: rgba(255, 255, 255, 0.9);
+        font-size: 1.1rem;
+        max-width: 80%;
+        line-height: 1.5;
+    }
+
+    .logo-fila {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+    }
+
+    .logo-texto {
+        color: white;
+        font-size: 1.8rem;
+        font-weight: 800;
+        letter-spacing: -1px;
+    }
+
+    /* Sección Formulario */
+    .seccion-formulario {
+        flex: 1;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 60px;
+    }
+
+    .contenedor-formulario {
+        width: 100%;
+        max-width: 360px;
+    }
+
+    .nombre-app {
+        color: #4cc253;
+        font-weight: 700;
+        font-size: 1.1rem;
+        display: block;
+        margin-bottom: 30px;
+    }
+
+    .encabezado h2 {
+        font-size: 2.4rem;
+        margin-bottom: 12px;
+        color: var(--color-texto-dark);
+    }
+
+    .encabezado p {
+        color: var(--color-texto-grey);
+        font-size: 0.95rem;
+        margin-bottom: 40px;
+    }
+
+    .pie-formulario {
+        margin-top: 10px;
+    }
+
+    .emoji-saludo {
+        display: inline-block;
+        animation: wave-animation 2.5s infinite;
+        transform-origin: 70% 70%;
+    }
+
+    @keyframes wave-animation {
+        0% {
+            transform: rotate(0deg);
+        }
+        10% {
+            transform: rotate(14deg);
+        }
+        20% {
+            transform: rotate(-8deg);
+        }
+        30% {
+            transform: rotate(14deg);
+        }
+        40% {
+            transform: rotate(-4deg);
+        }
+        50% {
+            transform: rotate(10deg);
+        }
+        60% {
+            transform: rotate(0deg);
+        }
+        100% {
+            transform: rotate(0deg);
+        }
+    }
+
+    .campo-login {
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+    }
+
+    .campo-login label {
+        font-weight: 700;
+        color: var(--color-texto-dark);
+        font-size: 0.95rem;
+        margin-left: 4px;
+    }
+
+    /* Responsivo */
+    @media (max-width: 900px) {
+        .pantalla-login {
+            padding: 0;
+            background: white;
+        }
+
+        .tarjeta-login {
+            flex-direction: column;
+            width: 100%;
+            height: 100vh;
+            border-radius: 0;
+            box-shadow: none;
+            overflow-y: auto;
+        }
+
+        .seccion-visual {
+            min-height: 45vh;
+            flex: none;
+            padding: 50px 24px 60px 24px;
+            display: flex;
+        }
+
+        .contenido-visual {
+            gap: 40px;
+        }
+
+        .descripcion-hero {
+            display: none;
+        }
+
+        .texto-hero h1 {
+            font-size: 1.8rem;
+            margin-bottom: 0;
+            line-height: 1.1;
+            white-space: nowrap;
+        }
+
+        .seccion-formulario {
+            flex: 1;
+            background: white;
+            border-radius: 40px 40px 0 0;
+            margin-top: -40px;
+            z-index: 10;
+            padding: 40px 24px;
+            display: flex;
+            align-items: flex-start;
+            justify-content: flex-start;
+        }
+
+        .contenedor-formulario {
+            max-width: 100%;
+        }
+
+        .nombre-app {
+            display: none;
+        }
+
+        .encabezado h2 {
+            font-size: 2rem;
+        }
+    }
+</style>

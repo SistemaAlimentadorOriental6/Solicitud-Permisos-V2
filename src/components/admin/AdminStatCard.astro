@@ -1,0 +1,173 @@
+---
+interface Props {
+    label: string;
+    valor: string | number;
+    tendencia?: string | null;
+    color: string;
+    icon: "clipboard" | "check" | "alert" | "close";
+}
+
+const { label, valor, tendencia, color, icon } = Astro.props;
+---
+
+<div class="stat-card shadow-soft">
+    <div class="stat-header">
+        <div
+            class="stat-icon-wrapper"
+            style={`background-color: ${color}15; color: ${color};`}
+        >
+            <svg
+                width="20"
+                height="20"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2.5"
+            >
+                {
+                    icon === "clipboard" && (
+                        <>
+                            <path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2" />
+                            <rect
+                                x="8"
+                                y="2"
+                                width="8"
+                                height="4"
+                                rx="1"
+                                ry="1"
+                            />
+                        </>
+                    )
+                }
+                {icon === "check" && <polyline points="20 6 9 17 4 12" />}
+                {
+                    icon === "alert" && (
+                        <>
+                            <circle cx="12" cy="12" r="10" />
+                            <line x1="12" y1="8" x2="12" y2="12" />
+                            <line x1="12" y1="16" x2="12.01" y2="16" />
+                        </>
+                    )
+                }
+                {
+                    icon === "close" && (
+                        <>
+                            <circle cx="12" cy="12" r="10" />
+                            <line x1="15" y1="9" x2="9" y2="15" />
+                            <line x1="9" y1="9" x2="15" y2="15" />
+                        </>
+                    )
+                }
+            </svg>
+        </div>
+        {
+            tendencia && (
+                <div class="tendencia positive">
+                    <svg
+                        width="12"
+                        height="12"
+                        viewBox="0 0 24 24"
+                        fill="none"
+                        stroke="currentColor"
+                        stroke-width="3"
+                    >
+                        <polyline points="23 6 13.5 15.5 8.5 10.5 1 18" />
+                        <polyline points="17 6 23 6 23 12" />
+                    </svg>
+                    {tendencia}
+                </div>
+            )
+        }
+    </div>
+    <div class="stat-info">
+        <span class="stat-label">{label}</span>
+        <span
+            class="stat-valor"
+            data-stat-value={label.toLowerCase().replace(/\s+/g, "-")}
+            >{valor}</span
+        >
+    </div>
+</div>
+
+<style>
+    .stat-card {
+        background: white;
+        padding: 30px;
+        border-radius: 32px;
+        display: flex;
+        flex-direction: column;
+        gap: 24px;
+        border: 1px solid rgba(0, 0, 0, 0.02);
+        transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        position: relative;
+        overflow: hidden;
+    }
+
+    .stat-card:hover {
+        transform: translateY(-8px);
+        box-shadow: 0 20px 40px rgba(0, 0, 0, 0.04);
+        border-color: rgba(0, 0, 0, 0.05);
+    }
+
+    .stat-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: flex-start;
+    }
+
+    .stat-icon-wrapper {
+        width: 48px;
+        height: 48px;
+        border-radius: 16px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        transition: transform 0.3s ease;
+    }
+
+    .stat-card:hover .stat-icon-wrapper {
+        transform: scale(1.1);
+    }
+
+    .tendencia {
+        padding: 5px 12px;
+        border-radius: 100px;
+        font-size: 0.65rem;
+        font-weight: 850;
+        display: flex;
+        align-items: center;
+        gap: 5px;
+    }
+
+    .tendencia.positive {
+        background: #f0fdf4;
+        color: #22c55e;
+        border: 1px solid #dcfce7;
+    }
+
+    .stat-info {
+        display: flex;
+        flex-direction: column;
+        gap: 4px;
+    }
+
+    .stat-label {
+        font-size: 0.65rem;
+        font-weight: 900;
+        color: #94a3b8;
+        letter-spacing: 0.8px;
+        text-transform: uppercase;
+    }
+
+    .stat-valor {
+        font-size: 2.4rem;
+        font-weight: 950;
+        color: #1e293b;
+        letter-spacing: -1.5px;
+        line-height: 1;
+    }
+
+    .shadow-soft {
+        box-shadow: 0 10px 30px rgba(0, 0, 0, 0.02);
+    }
+</style>

@@ -1,0 +1,1466 @@
+---
+import LayoutPrincipal from "../layouts/LayoutPrincipal.astro";
+import NavbarInferior from "../components/dashboard/NavbarInferior.astro";
+import { dateUtils } from "../utils/date.utils";
+
+const dates = dateUtils.getDatesForSolicitud();
+---
+
+<LayoutPrincipal titulo="Solicitud de Permisos">
+    <main class="permisos-root animar-entrada">
+        <!-- Header Superior -->
+        <header class="header-permisos">
+            <div class="header-icon">
+                <svg
+                    width="24"
+                    height="24"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="2.5"
+                >
+                    <path
+                        d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"
+                    ></path>
+                    <polyline points="14 2 14 8 20 8"></polyline>
+                </svg>
+            </div>
+            <h1>Solicitud de Permisos</h1>
+            <span class="subtexto-header">NUEVA SOLICITUD</span>
+        </header>
+
+        <div class="permisos-content">
+            <!-- Sección Tipo de Novedad -->
+            <section class="form-section">
+                <label class="section-label"
+                    >TIPO DE NOVEDAD <span class="required">*</span></label
+                >
+                <button id="btn-novedad" class="select-button shadow-soft">
+                    <div class="icon-text">
+                        <svg
+                            width="20"
+                            height="20"
+                            viewBox="0 0 24 24"
+                            fill="none"
+                            stroke="currentColor"
+                            stroke-width="2"
+                            class="icon-left"
+                        >
+                            <path
+                                d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"
+                            ></path>
+                            <polyline points="14 2 14 8 20 8"></polyline>
+                        </svg>
+                        <span id="label-novedad"
+                            >Seleccione el tipo de novedad</span
+                        >
+                    </div>
+                    <svg
+                        width="18"
+                        height="18"
+                        viewBox="0 0 24 24"
+                        fill="none"
+                        stroke="currentColor"
+                        stroke-width="2"
+                    >
+                        <polyline points="6 9 12 15 18 9"></polyline>
+                    </svg>
+                </button>
+            </section>
+
+            <!-- Campo Condicional: Hora -->
+            <section class="form-section field-condicional" id="field-hora">
+                <label class="section-label"
+                    >HORA <span class="required">*</span></label
+                >
+                <div class="input-icon-wrapper shadow-soft">
+                    <svg
+                        width="20"
+                        height="20"
+                        viewBox="0 0 24 24"
+                        fill="none"
+                        stroke="currentColor"
+                        stroke-width="2"
+                        class="input-icon"
+                    >
+                        <circle cx="12" cy="12" r="10"></circle>
+                        <polyline points="12 6 12 12 16 14"></polyline>
+                    </svg>
+                    <input type="time" class="input-premium" id="input-hora" />
+                </div>
+            </section>
+
+            <!-- Sección Fechas -->
+            <section class="form-section">
+                <label class="section-label"
+                    >SELECCIONA LAS FECHAS <span class="required">*</span
+                    ></label
+                >
+                <div class="calendar-grid" id="calendar-container">
+                    {
+                        dates.map((d) => (
+                            <div
+                                class="date-item"
+                                data-fecha={`${d.day}-${d.fullMonth}-${d.year}`}
+                            >
+                                <span class="date-label">{d.label}</span>
+                                <span class="date-day">{d.day}</span>
+                                <span class="date-month">
+                                    {d.fullMonth} {d.year}
+                                </span>
+                            </div>
+                        ))
+                    }
+                </div>
+            </section>
+
+            <!-- Sección Descripción -->
+            <section class="form-section">
+                <label class="section-label"
+                    >DESCRIPCIÓN <span class="required">*</span></label
+                >
+                <div class="textarea-container shadow-soft">
+                    <textarea
+                        id="input-descripcion"
+                        placeholder="Describe el motivo de tu solicitud..."
+                    ></textarea>
+                </div>
+            </section>
+
+            <!-- Campo Condicional: Archivo (FilePond) -->
+            <section class="form-section field-condicional" id="field-archivo">
+                <label class="section-label"
+                    >ADJUNTAR SOPORTE <span class="required">*</span></label
+                >
+                <div class="filepond-container shadow-soft">
+                    <input
+                        type="file"
+                        class="filepond"
+                        name="filepond"
+                        multiple
+                        data-allow-reorder="true"
+                        data-max-file-size="3MB"
+                        data-max-files="3"
+                        data-label-idle='Arrastra y suelta tus archivos aquí o <span class="filepond--label-action">haz clic para seleccionar</span>'
+                    />
+                </div>
+            </section>
+
+            <!-- Botón Final -->
+            <div class="action-footer">
+                <button
+                    id="btn-enviar-solicitud"
+                    class="btn-enviar shadow-premium"
+                >
+                    ENVIAR SOLICITUD
+                </button>
+            </div>
+        </div>
+    </main>
+
+    <!-- Modal de Selección de Novedades -->
+    <div id="modal-backdrop" class="modal-backdrop">
+        <div id="modal-novedades" class="modal-content shadow-premium">
+            <div class="modal-header">
+                <div class="header-modal-left">
+                    <button
+                        id="btn-back-modal"
+                        class="btn-back-modal"
+                        style="display: none;"
+                    >
+                        <svg
+                            width="20"
+                            height="20"
+                            viewBox="0 0 24 24"
+                            fill="none"
+                            stroke="currentColor"
+                            stroke-width="3"
+                        >
+                            <line x1="19" y1="12" x2="5" y2="12"></line>
+                            <polyline points="12 19 5 12 12 5"></polyline>
+                        </svg>
+                    </button>
+                    <h3 id="modal-title">Tipo de Novedad</h3>
+                </div>
+                <button id="close-modal" class="btn-close">
+                    <svg
+                        width="24"
+                        height="24"
+                        viewBox="0 0 24 24"
+                        fill="none"
+                        stroke="currentColor"
+                        stroke-width="2"
+                    >
+                        <line x1="18" y1="6" x2="6" y2="18"></line>
+                        <line x1="6" y1="6" x2="18" y2="18"></line>
+                    </svg>
+                </button>
+            </div>
+            <div class="modal-body">
+                <div class="opciones-grid" id="opciones-grid-container">
+                    <!-- Las opciones se cargarán dinámicamente -->
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <NavbarInferior activeTab="permisos" />
+
+    <script>
+        import * as FilePond from "filepond";
+        import FilePondPluginFileValidateType from "filepond-plugin-file-validate-type";
+        import FilePondPluginImagePreview from "filepond-plugin-image-preview";
+        import "filepond/dist/filepond.min.css";
+        import "filepond-plugin-image-preview/dist/filepond-plugin-image-preview.min.css";
+        import { usePermisosStore } from "../store/permisosStore";
+        import { solicitudService, authService } from "../services/api.service";
+        import { navigate } from "astro:transitions/client";
+        import { toastService } from "../utils/toast";
+
+        FilePond.registerPlugin(
+            FilePondPluginFileValidateType,
+            FilePondPluginImagePreview,
+        );
+
+        document.addEventListener("astro:page-load", () => {
+            if (!window.location.pathname.startsWith("/permisos")) return;
+
+            const usuario = authService.getUserSession();
+            if (!usuario) {
+                navigate("/login");
+                return;
+            }
+
+            const store = usePermisosStore.getState();
+
+            // --- REFERENCIAS DOM ---
+            const inputElement = document.querySelector('input[type="file"]');
+            const btnNovedad = document.getElementById("btn-novedad");
+            const modalBackdrop = document.getElementById("modal-backdrop");
+            const closeModal = document.getElementById("close-modal");
+            const labelNovedad = document.getElementById("label-novedad");
+            const btnEnviar = document.getElementById("btn-enviar-solicitud");
+            const inputHora = document.getElementById(
+                "input-hora",
+            ) as HTMLInputElement;
+            const inputDesc = document.getElementById(
+                "input-descripcion",
+            ) as HTMLTextAreaElement;
+            const dateItems = document.querySelectorAll(".date-item");
+            const fieldHora = document.getElementById("field-hora");
+            const fieldArchivo = document.getElementById("field-archivo");
+            const gridContainer = document.getElementById(
+                "opciones-grid-container",
+            );
+
+            let pond: any = null;
+
+            const iconMap: Record<string, string> = {
+                calendar:
+                    '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 12h18M3 6h18M3 18h18"></path></svg>',
+                file: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"></path><circle cx="9" cy="7" r="4"></circle><line x1="19" y1="8" x2="19" y2="14"></line><line x1="22" y1="11" x2="16" y2="11"></line></svg>',
+                legal: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"></circle><path d="M12 8v4l3 3"></path></svg>',
+                heart: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 12h-4l-3 9L9 3l-3 9H2"></path></svg>',
+                table: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2" ry="2"></rect><line x1="3" y1="12" x2="21" y2="12"></line></svg>',
+                sun: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"></circle><path d="M12 2v4M12 18v4M4.93 4.93l2.83 2.83M16.24 16.24l2.83 2.83M2 12h4M18 12h4M4.93 19.07l2.83-2.83M16.24 7.76l2.83-2.83"></path></svg>',
+                moon: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path></svg>',
+                gift: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 12v10H4V12M2 7h20v5H2zM12 22V7M12 7H7.5a2.5 2.5 0 0 1 0-5C11 2 12 7 12 7zM12 7h4.5a2.5 2.5 0 0 0 0-5C13 2 12 7 12 7z"/></svg>',
+                baby: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 12h6m-6 4h6m2 5H7a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l5 5v11a2 2 0 0 1-2 2z"/><polyline points="14 2 14 8 20 8"/></svg>',
+                alert: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>',
+                sync: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 2v6h-6"/><path d="M3 12a9 9 0 0 1 15-6.7L21 8"/><path d="M3 22v-6h6"/><path d="M21 12a9 9 0 0 1-15 6.7L3 16"/></svg>',
+                briefcase:
+                    '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="7" width="20" height="14" rx="2" ry="2"/><path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"/></svg>',
+                grad: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 10v6M2 10l10-5 10 5-10 5-10-5z"/><path d="M6 12v5c3 3 9 3 12 0v-5"/></svg>',
+                plane: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17.8 19.2L16 11l3.5-3.5C21 6 21.5 4 21 3c-1-.5-3 0-4.5 1.5L13 8 4.8 6.2c-.5-.1-.9.1-1.1.5l-.3.5c-.2.5-.1 1 .3 1.3L9 12l-2 3H4l-1 1 3 2 2 3 1-1v-3l3-2 3.5 5.3c.3.4.8.5 1.3.3l.5-.2c.4-.3.6-.7.5-1.2z"/></svg>',
+            };
+
+            const opcionesEstandar = [
+                {
+                    titulo: "Descanso",
+                    sub: "Para un día de descanso",
+                    icon: "calendar",
+                },
+                {
+                    titulo: "Licencia no remunerada",
+                    sub: "Solicitud de días sin remuneración",
+                    icon: "file",
+                },
+                {
+                    titulo: "Audiencia o curso de tránsito",
+                    sub: "Para asistir a audiencias o cursos",
+                    icon: "legal",
+                },
+                {
+                    titulo: "Cita médica",
+                    sub: "Para asistir a citas médicas",
+                    icon: "heart",
+                },
+                {
+                    titulo: "Tabla Partida",
+                    sub: "Para la jornada de tabla partida",
+                    icon: "table",
+                },
+                {
+                    titulo: "Día A.M.",
+                    sub: "Jornada de mañana un día específico",
+                    icon: "sun",
+                },
+                {
+                    titulo: "Día P.M.",
+                    sub: "Jornada de tarde un día específico",
+                    icon: "moon",
+                },
+            ];
+
+            const opcionesMantenimiento = [
+                {
+                    titulo: "Cumpleaños",
+                    sub: "Celebración de cumpleaños",
+                    icon: "gift",
+                },
+                {
+                    titulo: "Cita médica",
+                    sub: "Para asistir a citas médicas",
+                    icon: "heart",
+                },
+                {
+                    titulo: "Descanso",
+                    sub: "Para un día de descanso",
+                    icon: "calendar",
+                },
+                {
+                    titulo: "Licencia de maternidad",
+                    sub: "Se debe adjuntar el documento soporte",
+                    icon: "baby",
+                },
+                {
+                    titulo: "Licencia de paternidad",
+                    sub: "Se debe adjuntar el documento soporte",
+                    icon: "baby",
+                },
+                {
+                    titulo: "Calamidad",
+                    sub: "Para situaciones de calamidad",
+                    icon: "alert",
+                },
+                {
+                    titulo: "Cambio de turno",
+                    sub: "Para solicitar cambio de turno",
+                    icon: "sync",
+                },
+                {
+                    titulo: "Vacaciones",
+                    sub: "Solicitud de vacaciones",
+                    icon: "sun",
+                },
+                {
+                    titulo: "Trámites legales",
+                    sub: "Para realizar trámites legales",
+                    icon: "legal",
+                },
+                {
+                    titulo: "Deseo de laborar en alguna Sub política",
+                    sub: "Seleccionar subpolítica específica",
+                    icon: "briefcase",
+                },
+                {
+                    titulo: "Educación",
+                    sub: "Entrega de notas, reuniones escolares, evaluaciones",
+                    icon: "grad",
+                },
+                {
+                    titulo: "Permiso para estudiar",
+                    sub: "Anexar soportes y cumplir requerimientos de SAO6",
+                    icon: "grad",
+                },
+                { titulo: "Viaje", sub: "Para realizar viajes", icon: "plane" },
+                {
+                    titulo: "Licencia no remunerada",
+                    sub: "Solicitud de días sin remuneración",
+                    icon: "file",
+                },
+            ];
+
+            const opcionesConHora = [
+                "Audiencia o curso de tránsito",
+                "Cita médica",
+                "Cumpleaños",
+                "Calamidad",
+                "Trámites legales",
+                "Educación",
+            ];
+            const opcionesConArchivo = [
+                "Cita médica",
+                "Licencia de maternidad",
+                "Licencia de paternidad",
+                "Permiso para estudiar",
+                "Calamidad",
+                "Educación",
+                "Trámites legales",
+            ];
+
+            const actualizarUIFiltros = (valor: string) => {
+                if (fieldHora) {
+                    if (opcionesConHora.includes(valor)) {
+                        fieldHora.classList.add("visible");
+                    } else {
+                        fieldHora.classList.remove("visible");
+                    }
+                }
+                if (fieldArchivo) {
+                    if (opcionesConArchivo.includes(valor)) {
+                        fieldArchivo.classList.add("visible");
+                    } else {
+                        fieldArchivo.classList.remove("visible");
+                    }
+                }
+            };
+
+            const modalTitle = document.getElementById("modal-title");
+            const btnBackModal = document.getElementById("btn-back-modal");
+
+            const subPoliticasMap: Record<
+                string,
+                { categoria: string; opciones: string[] }[]
+            > = {
+                "Deseo de laborar en alguna Sub política": [
+                    {
+                        categoria: "POLÍTICA CORRECTIVO",
+                        opciones: [
+                            "SUBPOLITICA CORRECTIVO - CORRECTIVO MENOR MECÁNICA",
+                            "SUBPOLITICA CORRECTIVO - CORRECTIVO MENOR ELÉCTRICO",
+                            "SUBPOLITICA CORRECTIVO - PROGRAMADO MECÁNICA",
+                            "SUBPOLITICA CORRECTIVO - POTENCIA",
+                            "SUBPOLITICA CORRECTIVO - DIAGNÓSTICO",
+                            "SUBPOLITICA CORRECTIVO - BIMENSUAL ELECTROMECANICO",
+                            "SUBPOLITICA CORRECTIVO - BIMENSUAL CARROCERIA",
+                            "SUBPOLITICA CORRECTIVO - METRO MEDELLIN",
+                            "SUBPOLITICA CORRECTIVO - ALISTAMIENTO CDA",
+                            "SUBPOLITICA CORRECTIVO - CARROCERIA MENOR",
+                            "SUBPOLITICA CORRECTIVO - CORRECTIVO Y MONTAJE PUERTAS",
+                            "SUBPOLITICA CORRECTIVO - PISOS",
+                            "SUBPOLITICA CORRECTIVO - CARROCERO CHASIS",
+                            "SUBPOLITICA CORRECTIVO - MECÁNICO CHASIS",
+                            "SUBPOLITICA CORRECTIVO - PINTURA GENERAL CARROCERÍA",
+                            "SUBPOLITICA CORRECTIVO - PINTURA PARCIAL CARROCERÍA",
+                            "SUBPOLITICA CORRECTIVO - FIBRA EMBELLECIMIENTO CARROCERÍA",
+                            "SUBPOLITICA CORRECTIVO - FALDONES EMBELLECIMIENTO CARROCERÍA",
+                            "SUBPOLITICA CORRECTIVO - CHOQUES FUERTES CARROCERÍA",
+                        ],
+                    },
+                    {
+                        categoria: "POLÍTICA PREVENTIVO - FRECUENCIA FIJA",
+                        opciones: [
+                            "SUBPOLITICA PREVENTIVO - CAMBIAR DIFERENCIALES",
+                            "SUBPOLITICA PREVENTIVO - HACER",
+                            "SUBPOLITICA PREVENTIVO - LUBRICACION",
+                            "SUBPOLITICA PREVENTIVO - ALISTAMIENTO PROFUNDO",
+                            "SUBPOLITICA PREVENTIVO - ENGRASE",
+                            "SUBPOLITICA PREVENTIVO - ALISTAMIENTO CHIP Y TANQUE GAS",
+                            "SUBPOLITICA PREVENTIVO - INSPECCION BIMENSUAL CARROCERIA",
+                            "SUBPOLITICA PREVENTIVO - FRENOS ANUAL",
+                            "SUBPOLITICA PREVENTIVO - GNV",
+                            "SUBPOLITICA PREVENTIVO - ELECTRICO ANUAL",
+                            "SUBPOLITICA PREVENTIVO - REFRIGERACION ANUAL",
+                            "SUBPOLITICA PREVENTIVO - PMR BIMENSUAL",
+                            "SUBPOLITICA PREVENTIVO - PUERTAS BIMENSUAL",
+                            "SUBPOLITICA PREVENTIVO - INSPECCION BIMENSUAL ELECTROMECANICO",
+                        ],
+                    },
+                    {
+                        categoria: "POLÍTICA PREVENTIVO - FRECUENCIA VARIABLE",
+                        opciones: [
+                            "SUBPOLITICA PREVENTIVO LLANTAS",
+                            "SUBPOLITICA PREVENTIVO - REDISEÑOS O MEJORAS TECNICAS",
+                            "SUBPOLITICA PREVENTIVO - COMPONENTES MAYORES CRC",
+                        ],
+                    },
+                    {
+                        categoria: "APOYO ADMINISTRATIVO",
+                        opciones: [
+                            "APOYO ADMINISTRATIVO - LÍDER DE MANTENIMIENTO",
+                            "APOYO ADMINISTRATIVO - AUXILIAR MANTENIMIENTO - FLOTA",
+                        ],
+                    },
+                ],
+            };
+
+            const renderSubPoliticas = (novedadPadre: string) => {
+                if (!gridContainer || !subPoliticasMap[novedadPadre]) return;
+
+                // Animación de salida breve
+                gridContainer.classList.remove("animate-in");
+                gridContainer.classList.add("modal-tall-mobile"); // Altura mayor para sub-políticas
+
+                setTimeout(() => {
+                    if (modalTitle)
+                        modalTitle.textContent = "Seleccionar Sub-Política";
+                    if (btnBackModal) btnBackModal.style.display = "flex";
+
+                    const secciones = subPoliticasMap[novedadPadre];
+
+                    gridContainer.innerHTML = secciones
+                        .map(
+                            (sec) => `
+                        <div class="sub-section-title">${sec.categoria}</div>
+                        ${sec.opciones
+                            .map(
+                                (opc) => `
+                            <button class="opcion-item sub-opcion" data-valor="${opc}">
+                                <div class="opcion-icon">
+                                    ${iconMap["briefcase"]}
+                                </div>
+                                <div class="opcion-info">
+                                    <span class="opcion-titulo">${opc}</span>
+                                </div>
+                            </button>
+                        `,
+                            )
+                            .join("")}
+                    `,
+                        )
+                        .join("");
+
+                    gridContainer.classList.add("animate-in");
+                    gridContainer.scrollTop = 0;
+
+                    const nuevasOpciones =
+                        gridContainer.querySelectorAll(".sub-opcion");
+                    nuevasOpciones.forEach((opcion) => {
+                        opcion.addEventListener("click", () => {
+                            const valor = opcion.getAttribute("data-valor");
+                            if (valor) {
+                                usePermisosStore
+                                    .getState()
+                                    .setTipoNovedad(valor);
+                                if (labelNovedad) {
+                                    labelNovedad.textContent = valor;
+                                    labelNovedad.classList.add("seleccionado");
+                                }
+                                actualizarUIFiltros(valor);
+                            }
+                            cerrarYResetearModal();
+                        });
+                    });
+                }, 50);
+            };
+
+            const cerrarYResetearModal = () => {
+                modalBackdrop?.classList.remove("visible");
+                document.body.style.overflow = "";
+                setTimeout(() => {
+                    if (modalTitle) modalTitle.textContent = "Tipo de Novedad";
+                    if (btnBackModal) btnBackModal.style.display = "none";
+                }, 300);
+            };
+
+            const renderOpciones = () => {
+                if (!gridContainer) return;
+
+                gridContainer.classList.remove("animate-in");
+                gridContainer.classList.remove("modal-tall-mobile"); // Altura estándar para opciones principales
+
+                setTimeout(() => {
+                    if (modalTitle) modalTitle.textContent = "Tipo de Novedad";
+                    if (btnBackModal) btnBackModal.style.display = "none";
+
+                    const usuario = authService.getUserSession();
+                    const esMantenimiento =
+                        usuario?.centro_costo === "Gestion de Mantenimiento" ||
+                        usuario?.centro_costo === "Gerencia Mantenimiento" ||
+                        (usuario?.centro_costo &&
+                            usuario.centro_costo
+                                .toLowerCase()
+                                .includes("mantenimiento"));
+
+                    const lista = esMantenimiento
+                        ? opcionesMantenimiento
+                        : opcionesEstandar;
+
+                    gridContainer.innerHTML = lista
+                        .map(
+                            (opc) => `
+                        <button class="opcion-item" data-valor="${opc.titulo}">
+                            <div class="opcion-icon">
+                                ${iconMap[opc.icon]}
+                            </div>
+                            <div class="opcion-info">
+                                <span class="opcion-titulo">${opc.titulo}</span>
+                                <span class="opcion-sub">${opc.sub}</span>
+                            </div>
+                        </button>
+                    `,
+                        )
+                        .join("");
+
+                    gridContainer.classList.add("animate-in");
+                    gridContainer.scrollTop = 0;
+
+                    const nuevasOpciones =
+                        gridContainer.querySelectorAll(".opcion-item");
+                    nuevasOpciones.forEach((opcion) => {
+                        opcion.addEventListener("click", () => {
+                            const valor = opcion.getAttribute("data-valor");
+                            if (valor) {
+                                if (subPoliticasMap[valor]) {
+                                    renderSubPoliticas(valor);
+                                } else {
+                                    usePermisosStore
+                                        .getState()
+                                        .setTipoNovedad(valor);
+                                    if (labelNovedad) {
+                                        labelNovedad.textContent = valor;
+                                        labelNovedad.classList.add(
+                                            "seleccionado",
+                                        );
+                                    }
+                                    actualizarUIFiltros(valor);
+                                    cerrarYResetearModal();
+                                }
+                            }
+                        });
+                    });
+                }, 50);
+            };
+
+            btnBackModal?.addEventListener("click", () => {
+                renderOpciones();
+            });
+
+            // --- INICIALIZACIÓN DESDE ZUSTAND ---
+            const inicializarForm = () => {
+                usePermisosStore.persist.onFinishHydration(() => {
+                    const s = usePermisosStore.getState();
+                    if (s.tipoNovedad) {
+                        actualizarUIFiltros(s.tipoNovedad);
+                        if (labelNovedad) {
+                            labelNovedad.textContent = s.tipoNovedad;
+                            labelNovedad.classList.add("seleccionado");
+                        }
+                    }
+                    if (s.hora && inputHora) inputHora.value = s.hora;
+                    if (s.descripcion && inputDesc)
+                        inputDesc.value = s.descripcion;
+                    if (s.fechaSeleccionada) {
+                        dateItems.forEach((item) => {
+                            if (
+                                item.getAttribute("data-fecha") ===
+                                s.fechaSeleccionada
+                            ) {
+                                item.classList.add("active");
+                            }
+                        });
+                    } else if (dateItems.length > 0) {
+                        dateItems[0].classList.add("active");
+                        const f = dateItems[0].getAttribute("data-fecha");
+                        if (f)
+                            usePermisosStore.getState().setFechaSeleccionada(f);
+                    }
+
+                    // Una vez hidratado y validado, ocultamos el loader
+                    if (window.hideLoader) {
+                        window.hideLoader();
+                    }
+                });
+            };
+
+            inicializarForm();
+
+            // --- EVENTOS ---
+            btnNovedad?.addEventListener("click", () => {
+                renderOpciones();
+                modalBackdrop?.classList.add("visible");
+                document.body.style.overflow = "hidden";
+            });
+
+            inputHora?.addEventListener("input", (e) => {
+                const val = (e.target as HTMLInputElement).value;
+                usePermisosStore.getState().setHora(val);
+            });
+
+            inputDesc?.addEventListener("input", (e) => {
+                const val = (e.target as HTMLTextAreaElement).value;
+                usePermisosStore.getState().setDescripcion(val);
+            });
+
+            dateItems.forEach((item) => {
+                item.addEventListener("click", () => {
+                    dateItems.forEach((i) => i.classList.remove("active"));
+                    item.classList.add("active");
+                    const fecha = item.getAttribute("data-fecha");
+                    if (fecha)
+                        usePermisosStore.getState().setFechaSeleccionada(fecha);
+                });
+            });
+
+            if (inputElement) {
+                pond = FilePond.create(inputElement, {
+                    labelIdle: `
+                    <div class="filepond-premium-label">
+                        <div class="upload-icon">
+                            <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+                                <polyline points="17 8 12 3 7 8"></polyline>
+                                <line x1="12" y1="3" x2="12" y2="15"></line>
+                            </svg>
+                        </div>
+                        <div class="text-group">
+                            <span class="main-text">Soporte Médico <span class="filepond--label-action">Explorar</span></span>
+                            <span class="sub-text">PDF o imagen hasta 3MB</span>
+                        </div>
+                    </div>
+                `,
+                    acceptedFileTypes: [
+                        "image/jpeg",
+                        "image/png",
+                        "application/pdf",
+                    ],
+                    credits: false,
+                });
+            }
+
+            btnEnviar?.addEventListener("click", async () => {
+                const s = usePermisosStore.getState();
+                if (!s.tipoNovedad)
+                    return toastService.show("Selecciona el tipo de novedad");
+                if (fieldHora?.classList.contains("visible") && !s.hora)
+                    return toastService.show("La hora es obligatoria");
+                if (!s.fechaSeleccionada)
+                    return toastService.show("Selecciona una fecha");
+                if (!s.descripcion.trim())
+                    return toastService.show("Escribe una descripción");
+                if (
+                    fieldArchivo?.classList.contains("visible") &&
+                    pond?.getFiles().length === 0
+                )
+                    return toastService.show("Adjunta el soporte médico");
+
+                btnEnviar.classList.add("btn-enviando");
+                btnEnviar.innerHTML = `<span class="spinner-btn"></span> PROCESANDO...`;
+
+                try {
+                    const exito = await solicitudService.crearSolicitud({
+                        ...s,
+                        archivos: pond?.getFiles().map((f: any) => f.file),
+                    });
+                    if (exito) {
+                        toastService.show(
+                            "Solicitud registrada con éxito",
+                            "exito",
+                        );
+                        usePermisosStore.getState().resetForm();
+                        setTimeout(() => navigate("/inicio"), 1500);
+                    } else {
+                        throw new Error("Error en el servidor");
+                    }
+                } catch (error) {
+                    toastService.show("Hubo un error al procesar la solicitud");
+                    btnEnviar.classList.remove("btn-enviando");
+                    btnEnviar.innerHTML = `ENVIAR SOLICITUD`;
+                }
+            });
+
+            inicializarForm();
+
+            closeModal?.addEventListener("click", () => {
+                modalBackdrop?.classList.remove("visible");
+                document.body.style.overflow = "";
+            });
+            modalBackdrop?.addEventListener("click", (e) => {
+                if (e.target === modalBackdrop) {
+                    modalBackdrop.classList.remove("visible");
+                    document.body.style.overflow = "";
+                }
+            });
+        });
+    </script>
+</LayoutPrincipal>
+
+<style is:global>
+    .permisos-root {
+        max-width: 600px; /* Más estrecho para mejor lectura en formularios */
+        margin: 0 auto;
+        padding: 40px 20px 140px 20px;
+        display: flex;
+        flex-direction: column;
+        gap: 35px;
+    }
+
+    .header-permisos {
+        text-align: center;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 10px;
+        margin-bottom: 10px;
+    }
+
+    .header-icon {
+        width: 48px;
+        height: 48px;
+        background: var(--color-primario-soft);
+        color: var(--color-primario);
+        border-radius: 14px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        margin-bottom: 5px;
+    }
+
+    .header-permisos h1 {
+        font-size: 1.8rem;
+        font-weight: 900;
+        color: var(--color-texto-dark);
+        margin: 0;
+        letter-spacing: -1px;
+        line-height: 1;
+    }
+
+    .subtexto-header {
+        font-size: 0.8rem;
+        font-weight: 600;
+        color: var(--color-texto-grey);
+        letter-spacing: 0.5px;
+    }
+
+    .permisos-content {
+        display: flex;
+        flex-direction: column;
+        gap: 25px;
+    }
+
+    /* Form Sections */
+    .form-section {
+        display: flex;
+        flex-direction: column;
+        gap: 12px;
+    }
+
+    .section-label {
+        font-size: 0.85rem;
+        font-weight: 800;
+        color: var(--color-texto-dark);
+        letter-spacing: 0.5px;
+    }
+
+    .required {
+        color: #f84d4d;
+    }
+
+    .select-button {
+        background: white;
+        border: 1px solid rgba(0, 0, 0, 0.05);
+        padding: 20px 24px;
+        border-radius: 20px;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        cursor: pointer;
+        color: var(--color-texto-grey);
+        font-weight: 600;
+        transition: all 0.3s cubic-bezier(0.165, 0.84, 0.44, 1);
+    }
+
+    .select-button:hover {
+        transform: translateY(-3px);
+        box-shadow: 0 15px 30px rgba(0, 0, 0, 0.08);
+        border-color: var(--color-primario-soft);
+    }
+
+    /* Campo Horario Contextual */
+    .field-condicional {
+        max-height: 0;
+        opacity: 0;
+        overflow: hidden;
+        transform: translateY(-10px) scale(0.98);
+        transition:
+            max-height 0.5s cubic-bezier(0.32, 0.72, 0, 1),
+            opacity 0.4s ease,
+            transform 0.5s cubic-bezier(0.34, 1.56, 0.64, 1),
+            margin 0.4s ease;
+        margin-top: 0;
+        pointer-events: none;
+    }
+
+    .field-condicional.visible {
+        max-height: 400px;
+        opacity: 1;
+        transform: translateY(0) scale(1);
+        margin-top: 10px;
+        margin-bottom: 5px;
+        pointer-events: auto;
+    }
+
+    .input-icon-wrapper {
+        background: white;
+        border-radius: 20px;
+        display: flex;
+        align-items: center;
+        padding: 0 20px;
+        border: 1px solid rgba(0, 0, 0, 0.05);
+        transition: all 0.3s ease;
+    }
+
+    .input-icon-wrapper:focus-within {
+        border-color: var(--color-primario);
+        box-shadow: 0 0 0 4px var(--color-primario-soft);
+    }
+
+    .input-icon {
+        color: var(--color-texto-grey);
+        margin-right: 12px;
+    }
+
+    .input-premium {
+        border: none;
+        background: transparent;
+        padding: 18px 0;
+        width: 100%;
+        color: var(--color-texto-dark);
+        font-weight: 700;
+        font-family: inherit;
+        font-size: 1rem;
+        outline: none;
+    }
+
+    .input-premium::-webkit-calendar-picker-indicator {
+        filter: invert(0.5);
+        cursor: pointer;
+    }
+
+    /* FilePond Customization */
+    .filepond--root {
+        margin-bottom: 0;
+    }
+
+    .filepond-container {
+        background: white;
+        border-radius: 24px;
+        padding: 8px;
+        border: 1px solid rgba(0, 0, 0, 0.05);
+    }
+
+    /* FilePond Customization - White Style */
+    .filepond--root,
+    .filepond--panel-root,
+    .filepond--panel-top,
+    .filepond--panel-bottom,
+    .filepond--panel-center,
+    .filepond--drop-label,
+    .filepond--list-scroller {
+        background-color: #ffffff !important;
+    }
+
+    .filepond--root {
+        min-height: 150px;
+        margin-bottom: 0px;
+    }
+
+    .filepond--drop-label {
+        min-height: 150px !important;
+        padding: 20px !important;
+        cursor: pointer;
+    }
+
+    .filepond--panel-root {
+        border: 2px dashed rgba(var(--vs-primary-raw), 0.3) !important;
+        border-radius: 20px !important;
+        box-shadow: none !important;
+        background-color: #ffffff !important;
+    }
+
+    .filepond--panel-center {
+        background-color: #ffffff !important;
+        border: none !important;
+    }
+
+    .filepond--root:hover .filepond--panel-root {
+        border-color: var(--color-primario) !important;
+        background-color: #ffffff !important;
+    }
+
+    .filepond-premium-label {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 20px;
+        pointer-events: none;
+        width: 100%;
+    }
+
+    .text-group {
+        display: flex;
+        flex-direction: column;
+        gap: 6px;
+        align-items: center;
+    }
+
+    .upload-icon {
+        color: var(--color-primario);
+        margin-bottom: 5px;
+        transition: transform 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+    }
+
+    .filepond--root:hover .upload-icon {
+        transform: translateY(-5px);
+    }
+
+    .filepond-premium-label .main-text {
+        font-size: 0.95rem;
+        font-weight: 700;
+        color: var(--color-texto-dark);
+    }
+
+    .filepond-premium-label .sub-text {
+        font-size: 0.75rem;
+        color: var(--color-texto-grey);
+        font-weight: 500;
+    }
+
+    .filepond--label-action {
+        color: var(--color-primario);
+        font-weight: 800;
+        text-decoration-color: var(--color-primario-soft);
+    }
+
+    .filepond--item-panel {
+        background-color: var(--color-primario);
+        border-radius: 12px;
+    }
+
+    .filepond--file-info-main {
+        font-weight: 700;
+    }
+
+    .icon-text {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+    }
+
+    .icon-left {
+        color: var(--color-texto-grey);
+    }
+
+    #label-novedad.seleccionado {
+        color: var(--color-texto-dark);
+        font-weight: 800;
+    }
+
+    /* Calendar */
+    /* Calendar Grid */
+    .calendar-grid {
+        display: grid;
+        grid-template-columns: repeat(4, 1fr);
+        gap: 12px;
+        padding: 5px 0 15px 0;
+    }
+
+    @media (max-width: 600px) {
+        .calendar-grid {
+            grid-template-columns: repeat(3, 1fr);
+        }
+    }
+
+    @media (max-width: 400px) {
+        .calendar-grid {
+            grid-template-columns: repeat(2, 1fr);
+        }
+    }
+
+    .date-item {
+        background: white;
+        padding: 16px 10px;
+        border-radius: 20px;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: 4px;
+        box-shadow: var(--sombra-suave);
+        border: 2px solid transparent;
+        transition: all 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+        cursor: pointer;
+        text-align: center;
+    }
+
+    .date-item.active {
+        background: white;
+        border-color: var(--color-primario);
+        transform: scale(1.05);
+        box-shadow: 0 10px 25px rgba(var(--vs-primary-raw), 0.15);
+    }
+
+    .date-item.active .date-label {
+        color: var(--color-primario);
+    }
+
+    .date-label {
+        font-size: 0.75rem;
+        font-weight: 800;
+        color: var(--color-primario);
+        letter-spacing: 0.5px;
+        text-transform: uppercase;
+    }
+
+    .date-day {
+        font-size: 1.6rem;
+        font-weight: 900;
+        color: var(--color-texto-dark);
+        line-height: 1.1;
+    }
+
+    .date-day:after {
+        content: "";
+        display: block;
+        height: 1px;
+    }
+
+    .date-month {
+        font-size: 0.6rem;
+        font-weight: 700;
+        color: var(--color-texto-grey);
+        text-transform: uppercase;
+    }
+
+    /* Textarea */
+    .textarea-container {
+        background: white;
+        border-radius: 20px;
+        padding: 20px;
+    }
+
+    textarea {
+        width: 100%;
+        min-height: 120px;
+        border: none;
+        outline: none;
+        resize: none;
+        font-family: inherit;
+        font-size: 0.95rem;
+        color: var(--color-texto-dark);
+    }
+
+    textarea::placeholder {
+        color: #c0c0c0;
+    }
+
+    /* Modal Styling */
+    .modal-backdrop {
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        background: rgba(0, 0, 0, 0.4);
+        backdrop-filter: blur(8px);
+        display: flex;
+        align-items: center; /* Centrado por defecto (Desktop) */
+        justify-content: center;
+        z-index: 2000;
+        opacity: 0;
+        visibility: hidden;
+        transition:
+            opacity 0.4s ease,
+            visibility 0.4s;
+        padding: 20px;
+    }
+
+    .modal-backdrop.visible {
+        opacity: 1;
+        visibility: visible;
+    }
+
+    .modal-content {
+        background: white;
+        width: 100%;
+        max-width: 500px;
+        border-radius: 32px; /* Redondeado total en Desktop */
+        padding: 30px;
+        transform: scale(0.9) translateY(20px);
+        opacity: 0;
+        transition: all 0.5s cubic-bezier(0.32, 0.72, 0, 1);
+        will-change: transform, opacity;
+    }
+
+    .modal-backdrop.visible .modal-content {
+        transform: scale(1) translateY(0);
+        opacity: 1;
+    }
+
+    @media (max-width: 600px) {
+        .modal-backdrop {
+            align-items: flex-end; /* Alineado abajo en Mobile */
+            padding: 0;
+        }
+
+        .modal-content {
+            max-width: 100%;
+            border-radius: 32px 32px 0 0;
+            padding: 24px;
+            transform: translateY(100%);
+            opacity: 1;
+            transition: transform 0.5s cubic-bezier(0.32, 0.72, 0, 1);
+        }
+
+        .modal-backdrop.visible .modal-content {
+            transform: translateY(0);
+        }
+    }
+
+    .modal-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 24px;
+        padding-bottom: 15px;
+        border-bottom: 1px solid #f0f0f0;
+    }
+
+    .header-modal-left {
+        display: flex;
+        align-items: center;
+        gap: 15px;
+    }
+
+    .btn-back-modal {
+        background: var(--color-fondo-soft);
+        border: none;
+        width: 38px;
+        height: 38px;
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: var(--color-texto-grey);
+        cursor: pointer;
+        transition: all 0.2s ease;
+    }
+
+    .btn-back-modal:hover {
+        background: #eee;
+        color: var(--color-primario);
+        transform: translateX(-3px);
+    }
+
+    .sub-section-title {
+        font-size: 0.75rem;
+        font-weight: 900;
+        color: var(--color-primario);
+        margin: 25px 0 12px 10px;
+        text-transform: uppercase;
+        letter-spacing: 1.2px;
+        width: 100%;
+    }
+
+    .modal-header h3 {
+        font-size: 1.3rem;
+        font-weight: 800;
+        color: var(--color-texto-dark);
+    }
+
+    .btn-close {
+        background: var(--color-fondo-soft);
+        border: none;
+        width: 40px;
+        height: 40px;
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: var(--color-texto-grey);
+        cursor: pointer;
+        transition: all 0.2s ease;
+    }
+
+    .btn-close:hover {
+        background: #eee;
+        color: var(--color-texto-dark);
+    }
+
+    .opciones-grid {
+        display: flex;
+        flex-direction: column;
+        gap: 18px;
+        max-height: 60vh;
+        overflow-y: auto;
+        padding: 30px 10px;
+        margin: -10px 0;
+        mask-image: linear-gradient(
+            to bottom,
+            transparent,
+            black 8%,
+            black 92%,
+            transparent
+        );
+        -webkit-mask-image: linear-gradient(
+            to bottom,
+            transparent,
+            black 8%,
+            black 92%,
+            transparent
+        );
+        transition: max-height 0.5s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+
+    .opciones-grid.animate-in {
+        animation: modalFadeInSlide 0.4s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+
+    @keyframes modalFadeInSlide {
+        from {
+            opacity: 0;
+            transform: translateY(15px);
+            filter: blur(4px);
+        }
+        to {
+            opacity: 1;
+            transform: translateY(0);
+            filter: blur(0);
+        }
+    }
+
+    .opciones-grid::-webkit-scrollbar {
+        width: 4px;
+    }
+
+    /* Ajuste de altura para móviles en sub-políticas */
+    @media (max-width: 768px) {
+        .opciones-grid.modal-tall-mobile {
+            max-height: 85vh;
+        }
+
+        .opciones-grid {
+            max-height: 55vh; /* Un poco más bajo por defecto en movil para no tapar todo si no es necesario */
+        }
+    }
+
+    .opciones-grid::-webkit-scrollbar-thumb {
+        background: #eee;
+        border-radius: 10px;
+    }
+
+    .opcion-item {
+        background: white;
+        border: 1.5px solid #f1f5f9;
+        padding: 26px 32px;
+        border-radius: 28px;
+        text-align: left;
+        cursor: pointer;
+        transition: all 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        display: flex;
+        align-items: center;
+        gap: 18px;
+        width: 100%;
+        position: relative;
+        overflow: hidden;
+    }
+
+    .opcion-item::after {
+        content: "";
+        position: absolute;
+        left: 0;
+        top: 0;
+        height: 100%;
+        width: 4px;
+        background: var(--color-primario);
+        transform: scaleY(0);
+        transition: transform 0.3s ease;
+    }
+
+    .opcion-item:hover {
+        background: #f8fafc;
+        border-color: var(--color-primario-soft);
+        transform: translateX(8px);
+        box-shadow: 0 4px 15px rgba(0, 0, 0, 0.05);
+    }
+
+    .opcion-item:hover::after {
+        transform: scaleY(1);
+    }
+
+    .opcion-icon {
+        width: 46px;
+        height: 46px;
+        background: var(--color-primario-soft);
+        color: var(--color-primario);
+        border-radius: 14px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        flex-shrink: 0;
+        transition: all 0.3s ease;
+    }
+
+    .opcion-item:hover .opcion-icon {
+        background: var(--color-primario);
+        color: white;
+        transform: rotate(-8deg) scale(1.1);
+    }
+
+    .opcion-info {
+        display: flex;
+        flex-direction: column;
+        gap: 4px;
+        flex: 1;
+    }
+
+    .opcion-titulo {
+        font-weight: 850;
+        font-size: 1rem;
+        color: #1e293b;
+        line-height: 1.2;
+    }
+
+    .opcion-sub {
+        font-size: 0.75rem;
+        color: #94a3b8;
+        font-weight: 600;
+    }
+
+    /* Botón Final */
+    .btn-enviar {
+        width: 100%;
+        background: #f1f3f5;
+        border: 1px solid rgba(0, 0, 0, 0.02);
+        padding: 20px;
+        border-radius: 22px;
+        color: var(--color-texto-grey);
+        font-weight: 800;
+        font-size: 1rem;
+        letter-spacing: 1.5px;
+        cursor: pointer;
+        transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+    }
+
+    .btn-enviar:hover {
+        background: var(--color-primario);
+        color: white;
+        transform: translateY(-4px) scale(1.02);
+        box-shadow: 0 20px 40px rgba(var(--vs-primary-raw), 0.25);
+    }
+
+    /* Spinner en botón */
+    .btn-enviando {
+        pointer-events: none;
+        opacity: 0.8;
+    }
+
+    .spinner-btn {
+        display: inline-block;
+        width: 18px;
+        height: 18px;
+        border: 3px solid rgba(255, 255, 255, 0.3);
+        border-radius: 50%;
+        border-top-color: white;
+        animation: spin 0.8s ease-in-out infinite;
+        margin-right: 10px;
+        vertical-align: middle;
+    }
+
+    @keyframes spin {
+        to {
+            transform: rotate(360deg);
+        }
+    }
+</style>

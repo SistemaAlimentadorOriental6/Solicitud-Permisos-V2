@@ -1,0 +1,1088 @@
+---
+import LayoutPrincipal from "../../layouts/LayoutPrincipal.astro";
+import SidebarAdmin from "../../components/admin/SidebarAdmin.astro";
+import HeaderAdmin from "../../components/admin/HeaderAdmin.astro";
+import AdminStatCard from "../../components/admin/AdminStatCard.astro";
+import DesgloseCard from "../../components/admin/DesgloseCard.astro";
+import WeeklyChart from "../../components/admin/WeeklyChart.astro";
+import GestionCard from "../../components/admin/GestionCard.astro";
+import ModalDetalleSolicitud from "../../components/admin/ModalDetalleSolicitud.astro";
+
+// Datos iniciales vacíos (se cargarán desde la API en el script cliente)
+const estadisticas = [
+    {
+        label: "TOTAL SOLICITUDES",
+        valor: "0",
+        tendencia: null,
+        color: "#6c5ce7",
+        icon: "clipboard" as const,
+    },
+    {
+        label: "APROBADAS",
+        valor: "0",
+        tendencia: null,
+        color: "#4cc253",
+        icon: "check" as const,
+    },
+    {
+        label: "PENDIENTES",
+        valor: "0",
+        tendencia: null,
+        color: "#ffc107",
+        icon: "alert" as const,
+    },
+    {
+        label: "RECHAZADAS",
+        valor: "0",
+        tendencia: null,
+        color: "#f84d4d",
+        icon: "close" as const,
+    },
+];
+
+const desglosePermisos = [
+    { label: "TOTAL PERMISOS", valor: "0" },
+    { label: "PENDIENTES DE REVISIÓN", valor: "0" },
+    { label: "RECHAZADOS", valor: "0" },
+];
+
+const desglosePostulaciones = [
+    { label: "TOTAL POSTULACIONES", valor: "0" },
+    { label: "PENDIENTES DE REVISIÓN", valor: "0" },
+    { label: "RECHAZADOS", valor: "0" },
+];
+
+const semanaData = [
+    { dia: "LUN", fecha: "--", valor: 0 },
+    { dia: "MAR", fecha: "--", valor: 0 },
+    { dia: "MIÉ", fecha: "--", valor: 0 },
+    { dia: "JUE", fecha: "--", valor: 0 },
+    { dia: "VIE", fecha: "--", valor: 0 },
+    { dia: "SÁB", fecha: "--", valor: 0 },
+    { dia: "DOM", fecha: "--", valor: 0 },
+];
+
+const solicitudesRecientes: any[] = [];
+---
+
+<LayoutPrincipal titulo="Gestión de Permisos">
+    <div class="admin-wrapper">
+        <SidebarAdmin activePage="gestion" />
+
+        <main class="main-content">
+            <HeaderAdmin title="Panel de Gestión" subtitle="PERMISOS" />
+
+            <div class="content-scroll animate-page">
+                <!-- Grid de Estadísticas -->
+                <div class="stats-grid-admin">
+                    {estadisticas.map((stat) => <AdminStatCard {...stat} />)}
+                </div>
+
+                <!-- Paneles de Desglose -->
+                <div class="desglose-grid">
+                    <DesgloseCard
+                        titulo="DESGLOSE DE PERMISOS"
+                        items={desglosePermisos}
+                        icon="permisos"
+                    />
+                    <DesgloseCard
+                        titulo="DESGLOSE DE POSTULACIONES"
+                        items={desglosePostulaciones}
+                        icon="postulaciones"
+                    />
+                </div>
+
+                <!-- Gráfico Semanal -->
+                <WeeklyChart
+                    titulo="SEMANA --"
+                    subtitulo="Cargando fechas..."
+                    semana={semanaData}
+                />
+
+                <!-- Listado de Solicitudes para Gestión -->
+                <section class="gestionar-section shadow-soft">
+                    <div class="gestionar-header">
+                        <div class="gestionar-tabs">
+                            <button class="g-tab active" data-tab="permisos"
+                                >PERMISOS</button
+                            >
+                            <button class="g-tab" data-tab="postulaciones"
+                                >POSTULACIONES</button
+                            >
+                            <button class="g-tab" data-tab="historial"
+                                >REALIZADAS</button
+                            >
+                        </div>
+                        <div class="g-search shadow-inner">
+                            <svg
+                                width="18"
+                                height="18"
+                                viewBox="0 0 24 24"
+                                fill="none"
+                                stroke="currentColor"
+                                stroke-width="2.5"
+                            >
+                                <circle cx="11" cy="11" r="8"></circle>
+                                <line x1="21" y1="21" x2="16.65" y2="16.65"
+                                ></line>
+                            </svg>
+                            <input
+                                type="text"
+                                placeholder="Buscar por código, nombre o ID..."
+                            />
+                        </div>
+                    </div>
+
+                    <div class="gestionar-grid">
+                        {
+                            solicitudesRecientes.map((sol) => (
+                                <GestionCard {...sol} />
+                            ))
+                        }
+                    </div>
+
+                    <!-- Sentinel para Infinite Scroll -->
+                    <div
+                        id="infinite-scroll-sentinel"
+                        style="grid-column: 1 / -1; display: none; justify-content: center; padding: 40px;"
+                    >
+                        <div
+                            class="spinner-sao"
+                            style="width: 30px; height: 30px; border-width: 3px; border-top-color: var(--color-primario);"
+                        >
+                        </div>
+                    </div>
+                </section>
+            </div>
+        </main>
+    </div>
+
+    <ModalDetalleSolicitud />
+</LayoutPrincipal>
+
+<script>
+    import {
+        authService,
+        solicitudService,
+        statsService,
+    } from "../../services/api.service";
+    import { navigate } from "astro:transitions/client";
+
+    document.addEventListener("astro:page-load", async () => {
+        if (window.location.pathname !== "/admin/panel-general") return;
+
+        const usuario = authService.getUserSession();
+        if (!usuario) {
+            navigate("/login");
+            return;
+        }
+
+        const esOperaciones = usuario.area?.toLowerCase() === "operaciones";
+        const filtroTipoUsuario = esOperaciones ? "se_operaciones" : "";
+
+        /**
+         * Actualiza un valor de estadística en el DOM
+         */
+        const actualizarEstadistica = (
+            clave: string,
+            valor: string | number,
+        ) => {
+            const elemento = document.querySelector(
+                `[data-stat-value="${clave}"]`,
+            );
+            if (elemento) elemento.textContent = valor.toString();
+        };
+
+        /**
+         * Actualiza un valor de desglose en el DOM
+         */
+        const actualizarDesglose = (clave: string, valor: string | number) => {
+            const elemento = document.querySelector(
+                `[data-desglose-value="${clave}"]`,
+            );
+            if (elemento) elemento.textContent = valor.toString();
+        };
+
+        /**
+         * Convierte una cadena de fecha en un objeto Date de forma robusta
+         */
+        const parsearFecha = (cadena: string) => {
+            if (!cadena || cadena === "--") return new Date();
+            // Soporta dd/mm/yyyy y yyyy-mm-dd
+            if (cadena.includes("/")) {
+                const [d, m, a] = cadena.split("/").map(Number);
+                return new Date(a, m - 1, d);
+            }
+            return new Date(cadena);
+        };
+
+        /**
+         * Obtiene el número de semana ISO para una fecha
+         */
+        const obtenerNumeroSemana = (d: Date) => {
+            const fecha = new Date(d.getTime());
+            fecha.setHours(0, 0, 0, 0);
+            fecha.setDate(fecha.getDate() + 3 - ((fecha.getDay() + 6) % 7));
+            const semana1 = new Date(fecha.getFullYear(), 0, 4);
+            return (
+                1 +
+                Math.round(
+                    ((fecha.getTime() - semana1.getTime()) / 86400000 -
+                        3 +
+                        ((semana1.getDay() + 6) % 7)) /
+                        7,
+                )
+            );
+        };
+
+        let desplazamientoSemanaActual = 0;
+        const gridGrafico = document.querySelector(
+            ".chart-grid",
+        ) as HTMLElement;
+
+        /**
+         * Carga los datos de la semana y actualiza el gráfico
+         */
+        const cargarDatosSemana = async (desplazamiento: number) => {
+            if (gridGrafico) gridGrafico.style.opacity = "0.5";
+
+            try {
+                const datosSemana = await statsService.getSemanaStats(
+                    desplazamiento,
+                    filtroTipoUsuario,
+                );
+
+                if (datosSemana && datosSemana.length > 0) {
+                    datosSemana.forEach((d) => {
+                        const contenedorDia = document.querySelector(
+                            `.chart-day-container[data-day="${d.dia}"]`,
+                        ) as HTMLElement;
+
+                        if (contenedorDia) {
+                            const elementoValor =
+                                contenedorDia.querySelector(".chart-value");
+                            const elementoFecha =
+                                contenedorDia.querySelector(".chart-date");
+                            const elementoBarra = contenedorDia.querySelector(
+                                ".bar-fill",
+                            ) as HTMLElement;
+
+                            if (elementoValor)
+                                elementoValor.textContent = d.valor.toString();
+
+                            if (elementoFecha) {
+                                // Parseo manual para asegurar que se vea bien
+                                let diaNum = "--";
+                                let mesAnio = "";
+
+                                if (d.fecha.includes("/")) {
+                                    const partes = d.fecha.split("/");
+                                    diaNum = partes[0];
+                                    mesAnio = `${partes[1]}/${partes[2]}`;
+                                } else {
+                                    diaNum = d.fecha;
+                                }
+
+                                elementoFecha.innerHTML = `
+                                    <span class="day-num">${diaNum}</span>
+                                    ${mesAnio ? `<span class="day-month-year">${mesAnio}</span>` : ""}
+                                `;
+                            }
+
+                            if (elementoBarra) {
+                                const porcentaje = Math.min(
+                                    (d.valor / 40) * 100,
+                                    100,
+                                );
+                                elementoBarra.style.height = `${porcentaje}%`;
+                                contenedorDia.style.setProperty(
+                                    "--height",
+                                    `${porcentaje}%`,
+                                );
+
+                                // Reiniciar animación
+                                elementoBarra.classList.remove("animate-bar");
+                                void elementoBarra.offsetWidth;
+                                elementoBarra.classList.add("animate-bar");
+                            }
+                        }
+                    });
+
+                    // Actualizar Título y Rango
+                    const elementoRango = document.getElementById("week-range");
+                    const elementoTitulo =
+                        document.getElementById("week-title");
+
+                    if (datosSemana.length >= 7) {
+                        const fechaInicio = parsearFecha(datosSemana[0].fecha);
+                        const fechaFin = parsearFecha(datosSemana[6].fecha);
+
+                        const meses = [
+                            "ene",
+                            "feb",
+                            "mar",
+                            "abr",
+                            "may",
+                            "jun",
+                            "jul",
+                            "ago",
+                            "sep",
+                            "oct",
+                            "nov",
+                            "dic",
+                        ];
+
+                        if (elementoRango) {
+                            elementoRango.textContent = `${fechaInicio.getDate()} ${meses[fechaInicio.getMonth()]} - ${fechaFin.getDate()} ${meses[fechaFin.getMonth()]}, ${fechaFin.getFullYear()}`;
+                        }
+
+                        if (elementoTitulo) {
+                            const numSemana = obtenerNumeroSemana(fechaInicio);
+                            elementoTitulo.textContent = isNaN(numSemana)
+                                ? "SEMANA --"
+                                : `SEMANA ${numSemana}`;
+                        }
+                    }
+                }
+            } finally {
+                if (gridGrafico) gridGrafico.style.opacity = "1";
+            }
+        };
+
+        // Configurar navegación de la semana
+        const configurarNavegacion = () => {
+            const botonesPrev = document.querySelectorAll(".btn-prev-week");
+            const botonesNext = document.querySelectorAll(".btn-next-week");
+
+            botonesPrev.forEach((btn) => {
+                btn.addEventListener("click", (e: Event) => {
+                    e.preventDefault();
+                    desplazamientoSemanaActual++;
+                    cargarDatosSemana(desplazamientoSemanaActual);
+                });
+            });
+
+            botonesNext.forEach((btn) => {
+                btn.addEventListener("click", (e: Event) => {
+                    e.preventDefault();
+                    desplazamientoSemanaActual--;
+                    cargarDatosSemana(desplazamientoSemanaActual);
+                });
+            });
+        };
+
+        // Cargar estadísticas generales
+        try {
+            const stats = await statsService.getEstadisticas(
+                undefined,
+                undefined,
+                filtroTipoUsuario,
+            );
+            actualizarEstadistica("total-solicitudes", stats.totales);
+            actualizarEstadistica("aprobadas", stats.aprobadas);
+            actualizarEstadistica("pendientes", stats.pendientes);
+            actualizarEstadistica("rechazadas", stats.rechazadas);
+
+            actualizarDesglose("total-permisos", stats.totales);
+            actualizarDesglose("pendientes-de-revisión", stats.pendientes);
+            actualizarDesglose("rechazados", stats.rechazadas);
+
+            configurarNavegacion();
+            await cargarDatosSemana(0);
+        } catch (error) {
+            console.error("Error cargando datos del panel:", error);
+        }
+
+        // Cargar listado de solicitudes
+        const gridSolicitudes = document.querySelector(
+            ".gestionar-grid",
+        ) as HTMLElement;
+        const tabsGrid = document.querySelectorAll(
+            ".g-tab",
+        ) as NodeListOf<HTMLElement>;
+
+        // Variables para Scroll Infinito (Lazy Loading)
+        let solicitudesFiltradas: any[] = [];
+        let itemsAMostrar = 10;
+        const ITEMS_POR_PAGINA = 10;
+        const sentinel = document.getElementById("infinite-scroll-sentinel");
+
+        const renderizarSolicitudes = (solicitudes: any[]) => {
+            if (!gridSolicitudes) return;
+
+            const totalParaMostrar = Math.min(
+                itemsAMostrar,
+                solicitudes.length,
+            );
+            const sliceSolicitudes = solicitudes.slice(0, totalParaMostrar);
+
+            if (solicitudes.length === 0) {
+                gridSolicitudes.innerHTML = `
+                    <div class="empty-results" style="grid-column: 1 / -1; text-align: center; padding: 40px; color: #94a3b8; font-weight: 700;">
+                        <p>No hay solicitudes para mostrar</p>
+                    </div>
+                `;
+                if (sentinel) sentinel.style.display = "none";
+                return;
+            }
+
+            // Manejar visibilidad del sentinel (indicador de carga)
+            if (sentinel) {
+                sentinel.style.display =
+                    solicitudes.length > itemsAMostrar ? "flex" : "none";
+            }
+
+            // Función para intentar cargar fotos con diferentes extensiones
+            (window as any).tryNextExtension = (img: HTMLImageElement) => {
+                const extensions = ["jpg", "png", "jpeg"];
+                const cedula = img.getAttribute("data-cedula");
+                let currentAttempt = parseInt(
+                    img.getAttribute("data-attempt") || "0",
+                );
+
+                if (currentAttempt < extensions.length) {
+                    const nextUrl = `https://admon.sao6.com.co/web/uploads/empleados/${cedula}.${extensions[currentAttempt]}`;
+                    img.setAttribute(
+                        "data-attempt",
+                        (currentAttempt + 1).toString(),
+                    );
+                    img.src = nextUrl;
+                } else {
+                    // Si todo falla, poner placeholder de personas
+                    img.src =
+                        "https://cdn.pixabay.com/photo/2015/10/05/22/37/blank-profile-picture-973460_1280.png";
+                    img.onerror = null; // Evitar bucles infinitos
+                }
+            };
+
+            gridSolicitudes.innerHTML = sliceSolicitudes
+                .map((sol) => {
+                    const nombre = sol.nombre || "Sin Nombre";
+                    const iniciales = nombre
+                        .split(" ")
+                        .map((n: string) => n[0])
+                        .join("")
+                        .substring(0, 2)
+                        .toUpperCase();
+
+                    // Preparar datos para el modal
+                    const cardData = JSON.stringify({
+                        usuario: nombre,
+                        iniciales: iniciales,
+                        tipo: sol.cargo || sol.tipo_usuario || "COLABORADOR",
+                        novedad: sol.tipo_novedad || "PERMISO",
+                        fecha: sol.fecha_solicitud || "--",
+                        hora: sol.hora_solicitud || "--",
+                        estado: sol.estado,
+                        id: sol.cedula || "N/A",
+                        foto: sol.foto,
+                        cedula_real: sol.cedula_real,
+                        email: sol.email,
+                        descripcion:
+                            sol.descripcion || "Sin descripción adicional.",
+                        archivos: sol.archivos || [],
+                    });
+
+                    // Lógica de colores por estado
+                    const estadoLower = sol.estado.toLowerCase();
+                    const esPendiente = estadoLower.includes("pendiente");
+                    const esAprobada = estadoLower.includes("aprobada");
+                    const esRechazada = estadoLower.includes("rechazada");
+
+                    let colorEstado = "#f59e0b";
+                    let bgColorEstado = "#fffbeb";
+                    let borderColorEstado = "#fef3c7";
+                    let textColorEstado = "#b45309";
+
+                    if (esAprobada) {
+                        colorEstado = "#10b981";
+                        bgColorEstado = "#f0fdf4";
+                        borderColorEstado = "#dcfce7";
+                        textColorEstado = "#047857";
+                    } else if (esRechazada) {
+                        colorEstado = "#ef4444";
+                        bgColorEstado = "#fef2f2";
+                        borderColorEstado = "#fecaca";
+                        textColorEstado = "#991b1b";
+                    }
+
+                    return `
+                        <div class="card-gestion shadow-subtle" data-card-info='${cardData}'>
+                            <div class="card-header">
+                                <div class="user-profile">
+                                    <div class="photo-wrapper">
+                                        <img 
+                                            src="${sol.foto || "/default-user.svg"}" 
+                                            alt="${nombre}" 
+                                            data-cedula="${sol.cedula_real || ""}"
+                                            data-attempt="0"
+                                            onerror="if(this.getAttribute('data-cedula')) window.tryNextExtension(this); else this.src='https://cdn.pixabay.com/photo/2015/10/05/22/37/blank-profile-picture-973460_1280.png';"
+                                        >
+                                    </div>
+                                    <div class="user-text">
+                                        <h4>${nombre}</h4>
+                                        <span class="user-role">${sol.cargo || sol.tipo_usuario || "COLABORADOR"}</span>
+                                    </div>
+                                </div>
+                                <div class="status-badge" style="background: ${bgColorEstado}; border: 1px solid ${borderColorEstado}; color: ${textColorEstado};">
+                                    <span class="status-dot" style="background: ${colorEstado};"></span>
+                                    ${sol.estado.toUpperCase()}
+                                </div>
+                            </div>
+                            <div class="card-grid">
+                                <div class="grid-item">
+                                    <div class="item-header">
+                                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+                                            <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
+                                            <polyline points="14 2 14 8 20 8"></polyline>
+                                        </svg>
+                                        <label>TIPO DE NOVEDAD</label>
+                                    </div>
+                                    <p class="item-value" style="text-transform: uppercase;">${sol.tipo_novedad || "PERMISO"}</p>
+                                </div>
+                                <div class="grid-item">
+                                    <div class="item-header">
+                                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+                                            <rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect>
+                                            <line x1="16" y1="2" x2="16" y2="6"></line>
+                                            <line x1="8" y1="2" x2="8" y2="6"></line>
+                                            <line x1="3" y1="10" x2="21" y2="10"></line>
+                                        </svg>
+                                        <label>FECHA REGISTRO</label>
+                                    </div>
+                                    <p class="item-value">${sol.fecha_solicitud || "--"}</p>
+                                </div>
+                            </div>
+                            <div class="card-footer">
+                                <span class="id-tag">ID: ${sol.cedula || "N/A"}</span>
+                                <button class="btn-manage">
+                                    Gestionar Solicitud
+                                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3">
+                                        <line x1="7" y1="17" x2="17" y2="7"></line>
+                                        <polyline points="7 7 17 7 17 17"></polyline>
+                                    </svg>
+                                </button>
+                            </div>
+                        </div>
+                    `;
+                })
+                .join("");
+
+            // Re-inicializar eventos de las cards
+            document.querySelectorAll(".card-gestion").forEach((card) => {
+                card.addEventListener("click", () => {
+                    const dataAttr = card.getAttribute("data-card-info");
+                    if (dataAttr) {
+                        const data = JSON.parse(dataAttr);
+                        window.dispatchEvent(
+                            new CustomEvent("open-modal-solicitud", {
+                                detail: data,
+                            }),
+                        );
+                    }
+                });
+            });
+        };
+
+        const cargarSolicitudesTab = async (tabId: string) => {
+            if (!gridSolicitudes) return;
+
+            gridSolicitudes.innerHTML = `
+                <div style="grid-column: 1 / -1; text-align: center; padding: 60px;">
+                    <div class="spinner-sao" style="margin: 0 auto 15px; width: 40px; height: 40px; border-width: 4px; border-top-color: var(--color-primario);"></div>
+                    <p style="color: #94a3b8; font-weight: 700;">Cargando solicitudes...</p>
+                </div>
+            `;
+
+            try {
+                let solicitudes: any[] = [];
+
+                if (tabId === "historial") {
+                    // Cargar aprobadas y rechazadas
+                    const [aprobadas, rechazadas] = await Promise.all([
+                        solicitudService.getSolicitudes(
+                            undefined,
+                            undefined,
+                            filtroTipoUsuario,
+                            "Aprobada",
+                        ),
+                        solicitudService.getSolicitudes(
+                            undefined,
+                            undefined,
+                            filtroTipoUsuario,
+                            "Rechazada",
+                        ),
+                    ]);
+                    solicitudes = [...aprobadas, ...rechazadas];
+                } else {
+                    // Cargar pendientes (Permisos o Postulaciones)
+                    solicitudes = await solicitudService.getSolicitudes(
+                        undefined,
+                        undefined,
+                        filtroTipoUsuario,
+                        "Pendiente",
+                    );
+
+                    // Si quisiéramos filtrar "POSTULACIONES" por un campo real, lo haríamos aquí
+                    if (tabId === "postulaciones") {
+                        solicitudes = solicitudes.filter((s) =>
+                            s.tipo_novedad?.toLowerCase().includes("postula"),
+                        );
+                    } else if (tabId === "permisos") {
+                        solicitudes = solicitudes.filter(
+                            (s) =>
+                                !s.tipo_novedad
+                                    ?.toLowerCase()
+                                    .includes("postula"),
+                        );
+                    }
+                }
+
+                // --- ORDENAR POR FECHA (MÁS RECIENTES PRIMERO) ---
+                solicitudes.sort((a, b) => {
+                    const dateA = parsearFecha(
+                        a.fecha_solicitud || "--",
+                    ).getTime();
+                    const dateB = parsearFecha(
+                        b.fecha_solicitud || "--",
+                    ).getTime();
+
+                    if (dateB !== dateA) return dateB - dateA;
+
+                    // Si la fecha es igual, intentar por hora si existe
+                    const horaA = a.hora_solicitud || "00:00";
+                    const horaB = b.hora_solicitud || "00:00";
+                    return horaB.localeCompare(horaA);
+                });
+
+                solicitudesFiltradas = solicitudes;
+                itemsAMostrar = ITEMS_POR_PAGINA;
+                renderizarSolicitudes(solicitudesFiltradas);
+            } catch (error) {
+                console.error("Error cargando solicitudes:", error);
+                gridSolicitudes.innerHTML = `
+                    <div style="grid-column: 1 / -1; text-align: center; padding: 40px; color: #ef4444; font-weight: 700;">
+                        <p>Error al cargar las solicitudes. Por favor reintente.</p>
+                    </div>
+                `;
+            }
+        };
+
+        // Eventos para las pestañas
+        tabsGrid.forEach((tab: HTMLElement) => {
+            tab.addEventListener("click", () => {
+                tabsGrid.forEach((t: HTMLElement) =>
+                    t.classList.remove("active"),
+                );
+                tab.classList.add("active");
+                const tabId = tab.getAttribute("data-tab");
+                if (tabId) cargarSolicitudesTab(tabId);
+            });
+        });
+
+        // Intersection Observer para Scroll Infinito
+        const observerOptions = {
+            root: null,
+            rootMargin: "150px", // Cargar un poco antes de llegar al final
+            threshold: 0.1,
+        };
+
+        const infiniteObserver = new IntersectionObserver((entries) => {
+            entries.forEach((entry) => {
+                if (
+                    entry.isIntersecting &&
+                    solicitudesFiltradas.length > itemsAMostrar
+                ) {
+                    itemsAMostrar += ITEMS_POR_PAGINA;
+                    renderizarSolicitudes(solicitudesFiltradas);
+                }
+            });
+        }, observerOptions);
+
+        if (sentinel) infiniteObserver.observe(sentinel);
+
+        // Carga inicial
+        if (gridSolicitudes) {
+            await cargarSolicitudesTab("permisos");
+        }
+
+        if (window.hideLoader) window.hideLoader();
+    });
+</script>
+
+<style>
+    .admin-wrapper {
+        display: flex;
+        height: 100vh;
+        background: #f8fafc;
+        overflow: hidden;
+    }
+
+    /* Main Content */
+    .main-content {
+        flex: 1;
+        display: flex;
+        flex-direction: column;
+        overflow: hidden;
+    }
+
+    .content-scroll {
+        flex: 1;
+        padding: 30px 40px;
+        overflow-y: auto;
+        display: flex;
+        flex-direction: column;
+        gap: 30px;
+    }
+
+    /* Stats Grid */
+    .stats-grid-admin {
+        display: grid;
+        grid-template-columns: repeat(4, 1fr);
+        gap: 24px;
+    }
+
+    /* Desglose Grids */
+    .desglose-grid {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 24px;
+    }
+
+    /* Gestionar Section */
+    .gestionar-section {
+        background: white;
+        padding: 40px;
+        border-radius: 40px;
+        border: 1px solid rgba(0, 0, 0, 0.02);
+        display: flex;
+        flex-direction: column;
+        gap: 35px;
+        box-shadow: 0 10px 40px rgba(0, 0, 0, 0.02);
+    }
+
+    .gestionar-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 30px;
+        margin-bottom: 10px;
+    }
+
+    .gestionar-tabs {
+        display: flex;
+        background: #f1f5f9;
+        padding: 5px;
+        border-radius: 16px;
+        gap: 5px;
+    }
+
+    .g-tab {
+        padding: 10px 22px;
+        border-radius: 12px;
+        border: none;
+        background: transparent;
+        font-size: 0.75rem;
+        font-weight: 850;
+        color: #64748b;
+        cursor: pointer;
+        transition: all 0.2s ease;
+        letter-spacing: 0.5px;
+    }
+
+    .g-tab.active {
+        background: white;
+        color: var(--color-primario);
+        box-shadow: 0 4px 10px rgba(0, 0, 0, 0.04);
+    }
+
+    .g-search {
+        background: #f8fafc;
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        padding: 0 18px;
+        border-radius: 16px;
+        width: 340px;
+        border: 1px solid #e2e8f0;
+        transition: all 0.2s ease;
+    }
+
+    .g-search:focus-within {
+        border-color: var(--color-primario-soft);
+        background: white;
+        box-shadow: 0 0 0 4px rgba(76, 194, 83, 0.04);
+        width: 380px;
+    }
+
+    .g-search input {
+        background: transparent;
+        border: none;
+        outline: none;
+        font-size: 0.8rem;
+        width: 100%;
+        height: 48px;
+        font-weight: 600;
+        color: #1e293b;
+    }
+
+    .g-search input::placeholder {
+        color: #94a3b8;
+    }
+
+    .g-search svg {
+        color: #94a3b8;
+    }
+
+    .gestionar-grid {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 25px;
+    }
+
+    .pagination {
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        gap: 24px;
+        margin-top: 10px;
+        padding-top: 20px;
+        border-top: 1px dashed #e2e8f0;
+    }
+
+    .pg-arrow {
+        width: 38px;
+        height: 38px;
+        background: white;
+        border: 1px solid #e2e8f0;
+        border-radius: 12px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: #94a3b8;
+        cursor: pointer;
+        transition: all 0.3s ease;
+    }
+
+    .pg-arrow:hover {
+        background: var(--color-primario);
+        color: white;
+        border-color: var(--color-primario);
+        transform: translateY(-2px);
+    }
+
+    .pg-text {
+        font-size: 0.8rem;
+        color: #94a3b8;
+        font-weight: 700;
+        letter-spacing: 0.5px;
+    }
+
+    .pg-text b {
+        color: #1e293b;
+        font-weight: 950;
+    }
+
+    /* Utilitarios */
+    .shadow-soft {
+        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.03);
+    }
+    .shadow-inner {
+        box-shadow: inset 0 2px 4px rgba(0, 0, 0, 0.02);
+    }
+
+    /* Estilos Globales para Cards Inyectadas */
+    :global(.card-gestion) {
+        background: white;
+        border-radius: 24px;
+        padding: 24px;
+        border: 1px solid #f1f5f9;
+        display: flex;
+        flex-direction: column;
+        gap: 20px;
+        transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        cursor: pointer;
+        position: relative;
+        overflow: hidden;
+    }
+
+    :global(.card-gestion:hover) {
+        border-color: #e2e8f0;
+        box-shadow: 0 20px 40px rgba(0, 0, 0, 0.04);
+        transform: translateY(-4px);
+    }
+
+    :global(.card-header) {
+        display: flex;
+        justify-content: space-between;
+        align-items: flex-start;
+    }
+
+    :global(.user-profile) {
+        display: flex;
+        gap: 14px;
+        align-items: center;
+    }
+
+    :global(.photo-wrapper) {
+        width: 52px;
+        height: 52px;
+        border-radius: 16px;
+        overflow: hidden;
+        background: #f1f5f9;
+        border: 2px solid white;
+        box-shadow: 0 4px 10px rgba(0, 0, 0, 0.05);
+        flex-shrink: 0;
+    }
+
+    :global(.photo-wrapper img) {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+    }
+
+    :global(.user-text h4) {
+        margin: 0;
+        font-size: 0.95rem;
+        font-weight: 850;
+        color: #1e293b;
+        line-height: 1.2;
+    }
+
+    :global(.user-role) {
+        font-size: 0.7rem;
+        font-weight: 700;
+        color: #64748b;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+    }
+
+    :global(.status-badge) {
+        padding: 8px 14px;
+        border-radius: 100px;
+        font-size: 0.65rem;
+        font-weight: 950;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        letter-spacing: 0.8px;
+        box-shadow: 0 2px 5px rgba(0, 0, 0, 0.02);
+    }
+
+    :global(.status-dot) {
+        width: 7px;
+        height: 7px;
+        border-radius: 50%;
+        box-shadow: 0 0 10px currentColor;
+    }
+
+    :global(.card-grid) {
+        background: #f8fafc;
+        border-radius: 20px;
+        padding: 20px;
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 20px;
+        border: 1px solid #f1f5f9;
+    }
+
+    :global(.grid-item) {
+        display: flex;
+        flex-direction: column;
+        gap: 5px;
+    }
+
+    :global(.item-header) {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        color: #94a3b8;
+    }
+
+    :global(.item-header label) {
+        font-size: 0.6rem;
+        font-weight: 850;
+        letter-spacing: 0.6px;
+        text-transform: uppercase;
+    }
+
+    :global(.item-value) {
+        margin: 0;
+        font-size: 0.85rem;
+        font-weight: 800;
+        color: #475569;
+        padding-left: 22px;
+    }
+
+    :global(.card-footer) {
+        display: flex;
+        flex-direction: column;
+        gap: 15px;
+        margin-top: 5px;
+    }
+
+    :global(.id-tag) {
+        font-size: 0.7rem;
+        font-weight: 800;
+        color: #cbd5e1;
+        text-align: right;
+    }
+
+    :global(.btn-manage) {
+        width: 100%;
+        background: var(--color-primario);
+        color: white;
+        border: none;
+        padding: 16px;
+        border-radius: 16px;
+        font-size: 0.8rem;
+        font-weight: 850;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 12px;
+        cursor: pointer;
+        transition: all 0.3s ease;
+        letter-spacing: 0.3px;
+        box-shadow: 0 10px 20px -5px rgba(var(--vs-primary-raw), 0.2);
+    }
+
+    :global(.btn-manage:hover) {
+        background: #45b34b;
+        transform: scale(1.01);
+        box-shadow: 0 15px 30px -5px rgba(var(--vs-primary-raw), 0.4);
+    }
+
+    :global(.btn-manage svg) {
+        transition: transform 0.3s ease;
+    }
+
+    :global(.btn-manage:hover svg) {
+        transform: translate(2px, -2px);
+    }
+
+    /* Responsivo */
+    @media (max-width: 1200px) {
+        .gestionar-grid {
+            grid-template-columns: repeat(2, 1fr);
+        }
+    }
+
+    @media (max-width: 1024px) {
+        .stats-grid-admin {
+            grid-template-columns: repeat(2, 1fr);
+        }
+    }
+
+    @media (max-width: 800px) {
+        .gestionar-grid {
+            grid-template-columns: 1fr;
+        }
+        .desglose-grid {
+            grid-template-columns: 1fr;
+        }
+        .content-scroll {
+            padding: 20px;
+        }
+    }
+</style>

@@ -1,0 +1,68 @@
+---
+interface Props {
+    tipo?: "text" | "email" | "password" | "tel";
+    placeholder: string;
+    id: string;
+    nombre: string;
+    requerido?: boolean;
+    modoEntrada?: "text" | "numeric" | "tel" | "email";
+    patron?: string;
+    autocomplete?: string;
+}
+
+const {
+    tipo = "text",
+    placeholder,
+    id,
+    nombre,
+    requerido = true,
+    modoEntrada,
+    patron,
+    autocomplete,
+} = Astro.props;
+---
+
+<div class="contenedor-entrada">
+    <input
+        type={tipo}
+        id={id}
+        name={nombre}
+        placeholder={placeholder}
+        required={requerido}
+        inputmode={modoEntrada}
+        pattern={patron}
+        autocomplete={autocomplete}
+        class="entrada-premium"
+    />
+</div>
+
+<style>
+    .contenedor-entrada {
+        width: 100%;
+        margin-bottom: 20px;
+    }
+
+    .entrada-premium {
+        width: 100%;
+        padding: 16px 20px;
+        background: var(--color-fondo-soft);
+        border: 2px solid transparent;
+        border-radius: var(--radio-input);
+        font-size: 1rem;
+        color: var(--color-texto-dark);
+        transition: all 0.25s ease;
+        outline: none;
+    }
+
+    .entrada-premium::placeholder {
+        color: var(--color-texto-grey);
+        font-size: 0.95rem;
+    }
+
+    .entrada-premium:focus {
+        background: #fff;
+        border-color: var(--color-primario);
+        box-shadow: var(--sombra-focus);
+        transform: translateY(-2px);
+    }
+</style>

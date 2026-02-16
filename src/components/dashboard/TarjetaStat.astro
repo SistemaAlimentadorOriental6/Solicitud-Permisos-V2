@@ -1,0 +1,74 @@
+---
+interface Props {
+    titulo: string;
+    valor: string | number;
+    color?: string;
+    id?: string;
+}
+
+const { titulo, valor, color = "var(--color-primario)", id } = Astro.props;
+---
+
+<div class="tarjeta-stat" id={id}>
+    <div
+        class="icono-stat"
+        style={`background-color: ${color}15; color: ${color};`}
+    >
+        <slot name="icono" />
+    </div>
+    <div class="info-stat">
+        <span class="titulo-stat">{titulo}</span>
+        <span class="valor-stat">{valor}</span>
+    </div>
+</div>
+
+<style>
+    .tarjeta-stat {
+        background: white;
+        padding: 20px;
+        border-radius: var(--radio-tarjeta);
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+        flex: 1;
+        transition: all 0.25s ease;
+        box-shadow: var(--sombra-suave);
+    }
+
+    .icono-stat {
+        width: 36px;
+        height: 36px;
+        border-radius: 10px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        flex-shrink: 0;
+    }
+
+    .info-stat {
+        display: flex;
+        flex-direction: column;
+        gap: 2px;
+    }
+
+    .titulo-stat {
+        color: var(--color-texto-grey);
+        font-size: 0.8rem;
+        font-weight: 500;
+    }
+
+    .valor-stat {
+        color: var(--color-texto-dark);
+        font-size: 1.6rem;
+        font-weight: 700;
+    }
+
+    @media (max-width: 480px) {
+        .tarjeta-stat {
+            padding: 16px;
+        }
+        .valor-stat {
+            font-size: 1.4rem;
+        }
+    }
+</style>

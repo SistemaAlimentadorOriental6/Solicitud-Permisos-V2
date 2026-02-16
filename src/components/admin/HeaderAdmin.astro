@@ -1,0 +1,106 @@
+---
+interface Props {
+    title?: string;
+    subtitle?: string;
+}
+
+const { title = "Panel de Gestión", subtitle = "PERMISOS" } = Astro.props;
+---
+
+<header class="top-header" transition:name="header">
+    <div class="header-left">
+        <div class="header-title-container">
+            <div class="title-indicator-premium"></div>
+            <div class="header-text">
+                <div class="header-breadcrumb">
+                    <span>ADMINISTRACIÓN</span>
+                    <svg
+                        width="12"
+                        height="12"
+                        viewBox="0 0 24 24"
+                        fill="none"
+                        stroke="currentColor"
+                        stroke-width="3"
+                    >
+                        <polyline points="9 18 15 12 9 6"></polyline>
+                    </svg>
+                    <span class="current">{subtitle}</span>
+                </div>
+                <h1>{title}</h1>
+            </div>
+        </div>
+    </div>
+
+    <div class="header-right"></div>
+</header>
+
+<style>
+    .top-header {
+        background: rgba(255, 255, 255, 0.8);
+        backdrop-filter: blur(12px);
+        padding: 24px 40px;
+        border-bottom: 1px solid rgba(0, 0, 0, 0.04);
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        z-index: 50;
+    }
+
+    .header-left {
+        display: flex;
+        align-items: center;
+    }
+
+    .header-title-container {
+        display: flex;
+        align-items: center;
+        gap: 20px;
+    }
+
+    .title-indicator-premium {
+        width: 4px;
+        height: 48px;
+        background: linear-gradient(to bottom, var(--color-primario), #3db054);
+        border-radius: 4px;
+    }
+
+    .header-text {
+        display: flex;
+        flex-direction: column;
+        gap: 4px;
+    }
+
+    .header-breadcrumb {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        font-size: 0.65rem;
+        font-weight: 800;
+        color: #94a3b8;
+        letter-spacing: 0.5px;
+        text-transform: uppercase;
+    }
+
+    .header-breadcrumb svg {
+        opacity: 0.5;
+    }
+
+    .header-breadcrumb .current {
+        color: var(--color-primario);
+    }
+
+    .header-text h1 {
+        font-size: 1.6rem;
+        font-weight: 950;
+        color: #1a1c23;
+        margin: 0;
+        line-height: 1.2;
+        letter-spacing: -1px;
+    }
+
+    .header-right {
+        display: flex;
+        align-items: center;
+        gap: 24px;
+    }
+</style>

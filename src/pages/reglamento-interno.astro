@@ -1,0 +1,167 @@
+---
+import LayoutPrincipal from "../layouts/LayoutPrincipal.astro";
+import NavbarInferior from "../components/dashboard/NavbarInferior.astro";
+---
+
+<LayoutPrincipal titulo="Reglamento Interno">
+    <main class="reglamento-root animar-entrada">
+        <header class="header-reglamento">
+            <div class="header-icon">
+                <svg
+                    width="24"
+                    height="24"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="2.5"
+                >
+                    <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"
+                    ></path>
+                </svg>
+            </div>
+            <h1>Reglamento Interno</h1>
+            <span class="subtexto-header">RECURSOS HUMANOS</span>
+        </header>
+
+        <section class="pdf-container shadow-premium">
+            <iframe
+                src="/RG-RH 01 Reglamento Interno de Trabajo (1).pdf#toolbar=0"
+                width="100%"
+                height="100%"
+                style="border: none; border-radius: 20px;"
+            >
+                <p>Tu navegador no soporta visualización de PDFs. <a
+                href="/RG-RH 01 Reglamento Interno de Trabajo
+                (1).pdf">Descárgalo aquí</a>.</p>
+            </iframe>
+        </section>
+
+        <footer class="reglamento-footer">
+            <a
+                href="/RG-RH 01 Reglamento Interno de Trabajo (1).pdf"
+                download
+                class="btn-download shadow-soft"
+            >
+                <svg
+                    width="18"
+                    height="18"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="2"
+                >
+                    <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+                    <polyline points="7 10 12 15 17 10"></polyline>
+                    <line x1="12" y1="15" x2="12" y2="3"></line>
+                </svg>
+                DESCARGAR REGLAMENTO COMPLETO
+            </a>
+        </footer>
+    </main>
+
+    <NavbarInferior activeTab="reglamento" />
+</LayoutPrincipal>
+
+<script>
+    document.addEventListener("astro:page-load", () => {
+        if (!window.location.pathname.startsWith("/reglamento-interno")) return;
+
+        if (window.hideLoader) {
+            window.hideLoader();
+        }
+    });
+</script>
+
+<style>
+    .reglamento-root {
+        max-width: 1000px;
+        margin: 0 auto;
+        padding: 40px 24px 140px 24px;
+        display: flex;
+        flex-direction: column;
+        gap: 25px;
+        height: 100vh;
+    }
+
+    .header-reglamento {
+        text-align: center;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 10px;
+    }
+
+    .header-icon {
+        width: 48px;
+        height: 48px;
+        background: var(--color-primario-soft);
+        color: var(--color-primario);
+        border-radius: 14px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+    }
+
+    .header-reglamento h1 {
+        font-size: 1.8rem;
+        font-weight: 900;
+        color: var(--color-texto-dark);
+        margin: 0;
+        letter-spacing: -1px;
+    }
+
+    .subtexto-header {
+        font-size: 0.8rem;
+        font-weight: 700;
+        color: var(--color-texto-grey);
+        letter-spacing: 1px;
+    }
+
+    .pdf-container {
+        flex: 1;
+        background: white;
+        border-radius: 24px;
+        border: 1px solid rgba(0, 0, 0, 0.05);
+        overflow: hidden;
+        min-height: 500px;
+    }
+
+    .reglamento-footer {
+        display: flex;
+        justify-content: center;
+    }
+
+    .btn-download {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        background: white;
+        color: var(--color-primario);
+        padding: 12px 24px;
+        border-radius: 15px;
+        text-decoration: none;
+        font-size: 0.75rem;
+        font-weight: 800;
+        border: 2px solid var(--color-primario-soft);
+        transition: all 0.3s ease;
+    }
+
+    .btn-download:hover {
+        background: var(--color-primario);
+        color: white;
+        transform: translateY(-2px);
+    }
+
+    @media (max-width: 600px) {
+        .reglamento-root {
+            padding: 20px 16px 120px 16px;
+        }
+        .pdf-container {
+            min-height: 400px;
+        }
+        .btn-download {
+            width: 100%;
+            justify-content: center;
+        }
+    }
+</style>

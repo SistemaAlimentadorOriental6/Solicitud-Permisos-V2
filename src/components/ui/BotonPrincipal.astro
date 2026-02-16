@@ -1,0 +1,42 @@
+---
+interface Props {
+    texto: string;
+    tipo?: "button" | "submit";
+    id?: string;
+}
+
+const { texto, tipo = "submit", id } = Astro.props;
+---
+
+<button type={tipo} id={id} class="boton-premium">
+    {texto}
+</button>
+
+<style>
+    .boton-premium {
+        width: 100%;
+        padding: 16px;
+        background: var(--color-primario);
+        color: white;
+        font-weight: 600;
+        font-size: 1rem;
+        border: none;
+        border-radius: var(--radio-input);
+        cursor: pointer;
+        transition: all 0.25s ease;
+        box-shadow: var(--sombra-elevada);
+        display: flex;
+        justify-content: center;
+        align-items: center;
+    }
+
+    .boton-premium:hover {
+        transform: translateY(-3px);
+        box-shadow: 0px 10px 20px -5px rgba(var(--vs-primary-raw), 0.5);
+        filter: brightness(1.05);
+    }
+
+    .boton-premium:active {
+        transform: translateY(-1px) scale(0.98);
+    }
+</style>

@@ -1,0 +1,538 @@
+---
+import LayoutPrincipal from "../../layouts/LayoutPrincipal.astro";
+import SidebarAdmin from "../../components/admin/SidebarAdmin.astro";
+import HeaderAdmin from "../../components/admin/HeaderAdmin.astro";
+import ModalSeleccionarEmpleado from "../../components/admin/ModalSeleccionarEmpleado.astro";
+import ModalTipoNovedad from "../../components/admin/ModalTipoNovedad.astro";
+
+const dias = [
+    { dia: "JUE", num: "12" },
+    { dia: "VIE", num: "13" },
+    { dia: "SÁB", num: "14" },
+    { dia: "DOM", num: "15" },
+    { dia: "LUN", num: "16" },
+    { dia: "MAR", num: "17" },
+    { dia: "MIÉ", num: "18" },
+    { dia: "JUE", num: "19" },
+    { dia: "VIE", num: "20" },
+    { dia: "SÁB", num: "21" },
+    { dia: "DOM", num: "22" },
+    { dia: "LUN", num: "23" },
+    { dia: "MAR", num: "24" },
+    { dia: "MIÉ", num: "25" },
+];
+---
+
+<LayoutPrincipal titulo="Permisos Extemporáneos - SAO6">
+    <div class="admin-wrapper">
+        <SidebarAdmin activePage="extemporaneos" />
+
+        <main class="main-content">
+            <HeaderAdmin
+                title="Solicitud Extemporánea"
+                subtitle="PERMISOS EXTEMPORÁNEOS"
+            />
+
+            <div class="content-scroll animate-page">
+                <div class="form-container-ext">
+                    <!-- Sección Superior: Formulario de Solicitud -->
+                    <section class="ext-card shadow-soft">
+                        <div class="ext-card-header">
+                            <svg
+                                width="18"
+                                height="18"
+                                viewBox="0 0 24 24"
+                                fill="none"
+                                stroke="currentColor"
+                                stroke-width="2.5"
+                                ><path
+                                    d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"
+                                ></path><polyline points="14 2 14 8 20 8"
+                                ></polyline></svg
+                            >
+                            Formulario de Solicitud
+                        </div>
+
+                        <div class="employee-selector">
+                            <div class="selector-icon-box">
+                                <svg
+                                    width="24"
+                                    height="24"
+                                    viewBox="0 0 24 24"
+                                    fill="none"
+                                    stroke="currentColor"
+                                    stroke-width="2.5"
+                                    ><path
+                                        d="M16 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"
+                                    ></path><circle cx="9" cy="7" r="4"
+                                    ></circle><line
+                                        x1="19"
+                                        y1="8"
+                                        x2="19"
+                                        y2="14"></line><line
+                                        x1="16"
+                                        y1="11"
+                                        x2="22"
+                                        y2="11"></line></svg
+                                >
+                            </div>
+                            <h3>Seleccionar Empleado</h3>
+                            <p>
+                                Para solicitud extemporánea, selecciona el
+                                empleado
+                            </p>
+                            <button
+                                class="btn-search-emp"
+                                id="btn-buscar-empleado"
+                            >
+                                <svg
+                                    width="16"
+                                    height="16"
+                                    viewBox="0 0 24 24"
+                                    fill="none"
+                                    stroke="currentColor"
+                                    stroke-width="3"
+                                    ><circle cx="11" cy="11" r="8"
+                                    ></circle><line
+                                        x1="21"
+                                        y1="21"
+                                        x2="16.65"
+                                        y2="16.65"></line></svg
+                                >
+                                BUSCAR EMPLEADO
+                            </button>
+                        </div>
+                    </section>
+
+                    <!-- Sección: Tipo de Novedad -->
+                    <section class="ext-card shadow-soft">
+                        <div class="ext-card-header-sub">
+                            <svg
+                                width="16"
+                                height="16"
+                                viewBox="0 0 24 24"
+                                fill="none"
+                                stroke="currentColor"
+                                stroke-width="2.5"
+                                ><path d="M3 3h18v18H3z"></path><path
+                                    d="M15 3v18"></path><path d="M3 9h18"
+                                ></path><path d="M3 15h18"></path></svg
+                            >
+                            Tipo de Novedad
+                        </div>
+                        <div class="dropdown-selector" id="btn-open-novedades">
+                            <div class="dropdown-content">
+                                <svg
+                                    width="18"
+                                    height="18"
+                                    viewBox="0 0 24 24"
+                                    fill="none"
+                                    stroke="currentColor"
+                                    stroke-width="2.5"
+                                    ><path
+                                        d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"
+                                    ></path><polyline points="14 2 14 8 20 8"
+                                    ></polyline></svg
+                                >
+                                <span>Seleccione el tipo de novedad</span>
+                            </div>
+                            <svg
+                                width="16"
+                                height="16"
+                                viewBox="0 0 24 24"
+                                fill="none"
+                                stroke="currentColor"
+                                stroke-width="3"
+                                ><polyline points="9 18 15 12 9 6"
+                                ></polyline></svg
+                            >
+                        </div>
+                    </section>
+
+                    <!-- Sección: Fechas de Solicitud -->
+                    <section class="ext-card shadow-soft">
+                        <div class="ext-card-header-sub">
+                            <svg
+                                width="16"
+                                height="16"
+                                viewBox="0 0 24 24"
+                                fill="none"
+                                stroke="currentColor"
+                                stroke-width="2.5"
+                                ><rect
+                                    x="3"
+                                    y="4"
+                                    width="18"
+                                    height="18"
+                                    rx="2"
+                                    ry="2"></rect><line
+                                    x1="16"
+                                    y1="2"
+                                    x2="16"
+                                    y2="6"></line><line
+                                    x1="8"
+                                    y1="2"
+                                    x2="8"
+                                    y2="6"></line><line
+                                    x1="3"
+                                    y1="10"
+                                    x2="21"
+                                    y2="10"></line></svg
+                            >
+                            Fechas de Solicitud
+                        </div>
+                        <div class="ext-warning-box">
+                            Selecciona primero el tipo de novedad.
+                        </div>
+                        <div class="date-chips-grid">
+                            {
+                                dias.map((d) => (
+                                    <div class="date-chip">
+                                        <span class="d-name">{d.dia}</span>
+                                        <span class="d-num">{d.num}</span>
+                                    </div>
+                                ))
+                            }
+                        </div>
+                    </section>
+
+                    <!-- Sección: Detalles -->
+                    <section class="ext-card shadow-soft">
+                        <div class="ext-card-header-sub">
+                            <svg
+                                width="16"
+                                height="16"
+                                viewBox="0 0 24 24"
+                                fill="none"
+                                stroke="currentColor"
+                                stroke-width="2.5"
+                                ><path
+                                    d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"
+                                ></path><path
+                                    d="M18.5 2.5a2.121 2.121 0 1 1 3 3L12 15l-4 1 1-4 9.5-9.5z"
+                                ></path></svg
+                            >
+                            Detalles
+                        </div>
+                        <textarea
+                            class="ext-textarea"
+                            placeholder="Detalle de solicitud.."></textarea>
+                    </section>
+
+                    <!-- Botón Enviar -->
+                    <button class="btn-submit-ext"> Enviar Solicitud </button>
+                </div>
+            </div>
+        </main>
+    </div>
+    <ModalSeleccionarEmpleado />
+    <ModalTipoNovedad />
+</LayoutPrincipal>
+
+<style>
+    .admin-wrapper {
+        display: flex;
+        height: 100vh;
+        background: #f8fafc;
+        overflow: hidden;
+    }
+
+    .main-content {
+        flex: 1;
+        display: flex;
+        flex-direction: column;
+        overflow: hidden;
+    }
+
+    .content-scroll {
+        flex: 1;
+        padding: 40px 50px;
+        overflow-y: auto;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+    }
+
+    .form-container-ext {
+        width: 100%;
+        max-width: 900px;
+        display: flex;
+        flex-direction: column;
+        gap: 24px;
+        margin-bottom: 60px;
+    }
+
+    .ext-card {
+        background: white;
+        border-radius: 24px;
+        padding: 30px;
+        border: 1px solid rgba(0, 0, 0, 0.02);
+        display: flex;
+        flex-direction: column;
+        gap: 25px;
+    }
+
+    .ext-card-header {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        font-size: 0.9rem;
+        font-weight: 850;
+        color: var(--color-primario);
+    }
+
+    .ext-card-header-sub {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        font-size: 0.95rem;
+        font-weight: 900;
+        color: var(--color-primario);
+    }
+
+    /* Selector Empleado */
+    .employee-selector {
+        background: #fcfdfc;
+        border: 2px dashed #e2e8f0;
+        border-radius: 20px;
+        padding: 50px 30px;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        text-align: center;
+        gap: 15px;
+        transition: all 0.2s ease;
+    }
+
+    .employee-selector:hover {
+        border-color: var(--color-primario-soft);
+        background: #f0fdf4;
+    }
+
+    .selector-icon-box {
+        width: 64px;
+        height: 64px;
+        background: white;
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: var(--color-primario);
+        box-shadow: 0 5px 15px rgba(0, 0, 0, 0.03);
+        margin-bottom: 10px;
+    }
+
+    .employee-selector h3 {
+        margin: 0;
+        font-size: 1.2rem;
+        font-weight: 950;
+        color: #1e293b;
+    }
+
+    .employee-selector p {
+        margin: 0;
+        font-size: 0.85rem;
+        font-weight: 700;
+        color: #94a3b8;
+    }
+
+    .btn-search-emp {
+        margin-top: 10px;
+        background: var(--color-primario);
+        color: white;
+        border: none;
+        padding: 14px 30px;
+        border-radius: 12px;
+        font-size: 0.75rem;
+        font-weight: 950;
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        cursor: pointer;
+        box-shadow: 0 8px 15px rgba(76, 194, 83, 0.2);
+        transition: all 0.2s ease;
+    }
+
+    .btn-search-emp:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 12px 20px rgba(76, 194, 83, 0.3);
+    }
+
+    /* Dropdown Selector */
+    .dropdown-selector {
+        background: white;
+        border: 1.5px solid #f0faf2;
+        border-radius: 16px;
+        padding: 18px 25px;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        cursor: pointer;
+        transition: all 0.2s ease;
+        box-shadow: 0 4px 10px rgba(0, 0, 0, 0.01);
+    }
+
+    .dropdown-selector:hover {
+        border-color: var(--color-primario-soft);
+        background: #fcfdfc;
+    }
+
+    .dropdown-content {
+        display: flex;
+        align-items: center;
+        gap: 15px;
+        color: #1e293b;
+    }
+
+    .dropdown-content svg {
+        color: var(--color-primario);
+        opacity: 0.8;
+    }
+
+    .dropdown-content span {
+        font-size: 0.9rem;
+        font-weight: 850;
+    }
+
+    .dropdown-selector > svg {
+        color: var(--color-primario);
+    }
+
+    /* Fechas Section */
+    .ext-warning-box {
+        background: #fffdf2;
+        border: 1px solid #fef3c7;
+        color: #b45309;
+        padding: 20px 25px;
+        border-radius: 14px;
+        font-size: 0.85rem;
+        font-weight: 800;
+        margin-bottom: 5px;
+    }
+
+    .date-chips-grid {
+        display: grid;
+        grid-template-columns: repeat(7, 1fr);
+        gap: 12px;
+    }
+
+    .date-chip {
+        background: #f8fafc;
+        border-radius: 14px;
+        padding: 18px 10px;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 4px;
+        cursor: pointer;
+        transition: all 0.2s ease;
+        border: 1px solid #f1f5f9;
+    }
+
+    .date-chip:hover {
+        background: #f1f5f9;
+        transform: translateY(-2px);
+    }
+
+    .d-name {
+        font-size: 0.6rem;
+        font-weight: 900;
+        color: #94a3b8;
+    }
+
+    .d-num {
+        font-size: 1.1rem;
+        font-weight: 950;
+        color: #475569;
+    }
+
+    /* Details Section */
+    .ext-textarea {
+        width: 100%;
+        min-height: 140px;
+        background: white;
+        border: 2px solid #f0faf2;
+        border-radius: 16px;
+        padding: 20px;
+        font-size: 0.9rem;
+        font-weight: 700;
+        color: #1e293b;
+        resize: none;
+        outline: none;
+        transition: all 0.2s ease;
+    }
+
+    .ext-textarea:focus {
+        border-color: var(--color-primario-soft);
+        box-shadow: 0 0 0 5px rgba(76, 194, 83, 0.05);
+    }
+
+    /* Submit Button */
+    .btn-submit-ext {
+        width: 100%;
+        height: 64px;
+        background: #86efac;
+        color: white;
+        border: none;
+        border-radius: 18px;
+        font-size: 1rem;
+        font-weight: 950;
+        cursor: pointer;
+        transition: all 0.3s ease;
+        text-shadow: 0 1px 2px rgba(0, 0, 0, 0.1);
+    }
+
+    .btn-submit-ext:hover {
+        background: var(--color-primario);
+        transform: translateY(-2px);
+        box-shadow: 0 10px 20px rgba(76, 194, 83, 0.2);
+    }
+
+    .shadow-soft {
+        box-shadow: 0 10px 30px rgba(0, 0, 0, 0.02);
+    }
+</style>
+
+<script>
+    import { authService } from "../../services/api.service";
+    import { navigate } from "astro:transitions/client";
+
+    const initExtemporaneos = () => {
+        if (!window.location.pathname.includes("/admin/permisos-extemporaneos"))
+            return;
+
+        const usuario = authService.getUserSession();
+        if (!usuario) {
+            navigate("/login");
+            return;
+        }
+
+        const btnBuscar = document.getElementById("btn-buscar-empleado");
+        btnBuscar?.addEventListener("click", () => {
+            window.dispatchEvent(
+                new CustomEvent("open-modal-seleccionar-empleado"),
+            );
+        });
+
+        const btnNovedades = document.getElementById("btn-open-novedades");
+        btnNovedades?.addEventListener("click", () => {
+            window.dispatchEvent(new CustomEvent("open-modal-tipo-novedad"));
+        });
+
+        window.addEventListener("tipo-novedad-seleccionado", (e: any) => {
+            const label = e.detail.label;
+            const span = document.querySelector("#btn-open-novedades span");
+            if (span) {
+                span.textContent = label;
+                span.classList.add("seleccionado");
+            }
+        });
+
+        // Ocultar loader
+        if (window.hideLoader) {
+            window.hideLoader();
+        }
+    };
+
+    document.addEventListener("astro:page-load", initExtemporaneos);
+</script>

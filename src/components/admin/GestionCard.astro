@@ -1,0 +1,304 @@
+---
+interface Props {
+    usuario: string;
+    iniciales: string;
+    tipo: string;
+    novedad: string;
+    fecha: string;
+    estado: string;
+    id: string;
+    foto?: string;
+}
+
+const { usuario, iniciales, tipo, novedad, fecha, estado, id, foto } =
+    Astro.props;
+
+// Colores por estado
+const colorEstado = estado.toLowerCase().includes("pendiente")
+    ? "#f59e0b"
+    : "#10b981";
+const bgColorEstado = estado.toLowerCase().includes("pendiente")
+    ? "#fffbeb"
+    : "#f0fdf4";
+const borderColorEstado = estado.toLowerCase().includes("pendiente")
+    ? "#fef3c7"
+    : "#dcfce7";
+const textColorEstado = estado.toLowerCase().includes("pendiente")
+    ? "#b45309"
+    : "#047857";
+
+// Props para el evento
+const cardData = JSON.stringify({
+    usuario,
+    iniciales,
+    tipo,
+    novedad,
+    fecha,
+    estado,
+    id,
+    foto,
+});
+---
+
+<div class="card-gestion shadow-subtle" data-card-info={cardData}>
+    <div class="card-header">
+        <div class="user-profile">
+            <div class="photo-wrapper">
+                <img
+                    src={foto || "/default-user.svg"}
+                    alt={usuario}
+                    onerror="this.src='https://cdn.pixabay.com/photo/2015/10/05/22/37/blank-profile-picture-973460_1280.png'"
+                />
+            </div>
+            <div class="user-text">
+                <h4>{usuario}</h4>
+                <span class="user-role">{tipo}</span>
+            </div>
+        </div>
+        <div
+            class="status-badge"
+            style={`background: ${bgColorEstado}; border: 1px solid ${borderColorEstado}; color: ${textColorEstado};`}
+        >
+            <span class="status-dot" style={`background: ${colorEstado};`}
+            ></span>
+            {estado.toUpperCase()}
+        </div>
+    </div>
+
+    <div class="card-grid">
+        <div class="grid-item">
+            <div class="item-header">
+                <svg
+                    width="14"
+                    height="14"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="2.5"
+                >
+                    <path
+                        d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"
+                    ></path>
+                    <polyline points="14 2 14 8 20 8"></polyline>
+                </svg>
+                <label>TIPO DE NOVEDAD</label>
+            </div>
+            <p class="item-value">{novedad}</p>
+        </div>
+        <div class="grid-item">
+            <div class="item-header">
+                <svg
+                    width="14"
+                    height="14"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="2.5"
+                >
+                    <rect x="3" y="4" width="18" height="18" rx="2" ry="2"
+                    ></rect>
+                    <line x1="16" y1="2" x2="16" y2="6"></line>
+                    <line x1="8" y1="2" x2="8" y2="6"></line>
+                    <line x1="3" y1="10" x2="21" y2="10"></line>
+                </svg>
+                <label>FECHA REGISTRO</label>
+            </div>
+            <p class="item-value">{fecha}</p>
+        </div>
+    </div>
+
+    <div class="card-footer">
+        <span class="id-tag">ID: #{id}</span>
+        <button class="btn-manage">
+            Gestionar Solicitud
+            <svg
+                width="14"
+                height="14"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="3"
+            >
+                <line x1="7" y1="17" x2="17" y2="7"></line>
+                <polyline points="7 7 17 7 17 17"></polyline>
+            </svg>
+        </button>
+    </div>
+</div>
+
+<style>
+    .card-gestion {
+        background: white;
+        border-radius: 20px;
+        padding: 24px;
+        border: 1px solid #f1f5f9;
+        display: flex;
+        flex-direction: column;
+        gap: 24px;
+        transition: all 0.2s ease;
+        cursor: pointer;
+    }
+
+    .card-gestion:hover {
+        border-color: #e2e8f0;
+        box-shadow: 0 10px 30px rgba(0, 0, 0, 0.04);
+        transform: translateY(-2px);
+    }
+
+    .card-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: flex-start;
+    }
+
+    .user-profile {
+        display: flex;
+        gap: 12px;
+        align-items: center;
+    }
+
+    .photo-wrapper {
+        width: 48px;
+        height: 48px;
+        border-radius: 14px;
+        overflow: hidden;
+        background: #f8fafc;
+        border: 1px solid #e2e8f0;
+        flex-shrink: 0;
+    }
+
+    .photo-wrapper img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+    }
+
+    .user-text h4 {
+        margin: 0;
+        font-size: 0.85rem;
+        font-weight: 850;
+        color: #1e293b;
+        line-height: 1.2;
+    }
+
+    .user-role {
+        font-size: 0.65rem;
+        font-weight: 700;
+        color: #94a3b8;
+        text-transform: uppercase;
+        letter-spacing: 0.2px;
+    }
+
+    .status-badge {
+        padding: 6px 12px;
+        border-radius: 100px;
+        font-size: 0.6rem;
+        font-weight: 950;
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        letter-spacing: 0.5px;
+    }
+
+    .status-dot {
+        width: 6px;
+        height: 6px;
+        border-radius: 50%;
+    }
+
+    .card-grid {
+        background: #f8fafc;
+        border-radius: 16px;
+        padding: 16px;
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 20px;
+        border: 1px solid #f1f5f9;
+    }
+
+    .grid-item {
+        display: flex;
+        flex-direction: column;
+        gap: 4px;
+    }
+
+    .item-header {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        color: #94a3b8;
+    }
+
+    .item-header label {
+        font-size: 0.55rem;
+        font-weight: 850;
+        letter-spacing: 0.5px;
+    }
+
+    .item-value {
+        margin: 0;
+        font-size: 0.8rem;
+        font-weight: 900;
+        color: #334155;
+        padding-left: 22px;
+        text-transform: capitalize;
+    }
+
+    .card-footer {
+        display: flex;
+        flex-direction: column;
+        gap: 12px;
+    }
+
+    .id-tag {
+        font-size: 0.65rem;
+        font-weight: 800;
+        color: #cbd5e1;
+        text-align: right;
+    }
+
+    .btn-manage {
+        width: 100%;
+        background: #1e293b;
+        color: white;
+        border: none;
+        padding: 15px;
+        border-radius: 14px;
+        font-size: 0.75rem;
+        font-weight: 900;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 10px;
+        cursor: pointer;
+        transition: background 0.2s ease;
+    }
+
+    .btn-manage:hover {
+        background: #0f172a;
+    }
+
+    .shadow-subtle {
+        box-shadow: 0 4px 6px rgba(0, 0, 0, 0.02);
+    }
+</style>
+
+<script>
+    const initGestionCards = () => {
+        document.querySelectorAll(".card-gestion").forEach((card) => {
+            card.addEventListener("click", () => {
+                const dataAttr = card.getAttribute("data-card-info");
+                if (dataAttr) {
+                    const data = JSON.parse(dataAttr);
+                    window.dispatchEvent(
+                        new CustomEvent("open-modal-solicitud", {
+                            detail: data,
+                        }),
+                    );
+                }
+            });
+        });
+    };
+
+    document.addEventListener("astro:page-load", initGestionCards);
+</script>

@@ -1,0 +1,806 @@
+---
+import LayoutPrincipal from "../../layouts/LayoutPrincipal.astro";
+import SidebarAdmin from "../../components/admin/SidebarAdmin.astro";
+import HeaderAdmin from "../../components/admin/HeaderAdmin.astro";
+import ModalDetalleSolicitud from "../../components/admin/ModalDetalleSolicitud.astro";
+import ModalFiltros from "../../components/admin/ModalFiltros.astro";
+
+const stats = [
+    {
+        label: "TOTAL SOLICITUDES",
+        valor: "4123",
+        icon: "clipboard",
+        color: "#64748b",
+    },
+    { label: "PENDIENTES", valor: "29", icon: "clock", color: "#f59e0b" },
+    { label: "APROBADAS", valor: "3666", icon: "check", color: "#10b981" },
+    { label: "RECHAZADAS", valor: "428", icon: "close", color: "#ef4444" },
+];
+
+const solicitudes = [
+    {
+        id: "1917",
+        nombre: "JOHNATAN FERNANDO LONDONO TORRES",
+        iniciales: "JF",
+        tipo: "descanso",
+        registro: "jue, 12 feb 2026",
+        fechas: ["2026-03-01"],
+        estado: "PENDIENTE",
+    },
+    {
+        id: "8690",
+        nombre: "MAURICIO ALEXANDER ESPINOSA ACEVEDO",
+        iniciales: "MA",
+        tipo: "descanso",
+        registro: "jue, 12 feb 2026",
+        fechas: ["2026-03-01"],
+        estado: "PENDIENTE",
+    },
+    {
+        id: "3067",
+        nombre: "UBERTNEY DE JESUS MONTOYA AGUDELO",
+        iniciales: "UD",
+        tipo: "descanso",
+        registro: "jue, 12 feb 2026",
+        fechas: ["2026 02 28"],
+        estado: "PENDIENTE",
+    },
+    {
+        id: "RODRIGUEZ", // Simplificado para el ejemplo
+        nombre: "RODRIGUEZ ECHAVARRIA YEFFERSON ALEXIS",
+        iniciales: "RE",
+        tipo: "descanso",
+        registro: "jue, 12 feb 2026",
+        fechas: ["2026-03-01"],
+        estado: "PENDIENTE",
+    },
+];
+---
+
+<LayoutPrincipal titulo="Registro Histórico - SAO6">
+    <div class="admin-wrapper">
+        <!-- Pasamos la prop activeItem si el sidebar lo soporta, o simplemente lo manejamos por CSS si es estático -->
+        <SidebarAdmin activePage="registro-historico" />
+
+        <main class="main-content">
+            <HeaderAdmin
+                title="REGISTRO HISTÓRICO"
+                subtitle="PANEL DE CONTROL SAO6"
+            />
+
+            <div class="content-scroll animate-page">
+                <section class="history-hero">
+                    <div class="hero-header">
+                        <div class="hero-text">
+                            <h1>Centro de Solicitudes</h1>
+                            <p>
+                                Gestiona y supervisa las solicitudes del
+                                personal
+                            </p>
+                        </div>
+                        <div class="hero-actions">
+                            <button class="btn-icon-soft">
+                                <svg
+                                    width="20"
+                                    height="20"
+                                    viewBox="0 0 24 24"
+                                    fill="none"
+                                    stroke="currentColor"
+                                    stroke-width="2.5"
+                                    ><polyline points="23 4 23 10 17 10"
+                                    ></polyline><path
+                                        d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"
+                                    ></path></svg
+                                >
+                            </button>
+                            <button class="btn-export">
+                                <svg
+                                    width="18"
+                                    height="18"
+                                    viewBox="0 0 24 24"
+                                    fill="none"
+                                    stroke="currentColor"
+                                    stroke-width="2.5"
+                                    ><path
+                                        d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"
+                                    ></path><polyline points="7 10 12 15 17 10"
+                                    ></polyline><line
+                                        x1="12"
+                                        y1="15"
+                                        x2="12"
+                                        y2="3"></line></svg
+                                >
+                                EXPORTAR
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="history-stats-grid">
+                        {
+                            stats.map((stat) => (
+                                <div class="h-stat-box shadow-sm">
+                                    <div class="h-stat-content">
+                                        <label>{stat.label}</label>
+                                        <span class="h-stat-num">
+                                            {stat.valor}
+                                        </span>
+                                    </div>
+                                    <div
+                                        class="h-stat-icon-circle"
+                                        style={`color: ${stat.color}; background: ${stat.color}10;`}
+                                    >
+                                        {stat.icon === "clipboard" && (
+                                            <svg
+                                                width="20"
+                                                height="20"
+                                                viewBox="0 0 24 24"
+                                                fill="none"
+                                                stroke="currentColor"
+                                                stroke-width="2.5"
+                                            >
+                                                <path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2" />
+                                                <rect
+                                                    x="8"
+                                                    y="2"
+                                                    width="8"
+                                                    height="4"
+                                                    rx="1"
+                                                    ry="1"
+                                                />
+                                            </svg>
+                                        )}
+                                        {stat.icon === "clock" && (
+                                            <svg
+                                                width="20"
+                                                height="20"
+                                                viewBox="0 0 24 24"
+                                                fill="none"
+                                                stroke="currentColor"
+                                                stroke-width="2.5"
+                                            >
+                                                <circle
+                                                    cx="12"
+                                                    cy="12"
+                                                    r="10"
+                                                />
+                                                <polyline points="12 6 12 12 16 14" />
+                                            </svg>
+                                        )}
+                                        {stat.icon === "check" && (
+                                            <svg
+                                                width="20"
+                                                height="20"
+                                                viewBox="0 0 24 24"
+                                                fill="none"
+                                                stroke="currentColor"
+                                                stroke-width="2.5"
+                                            >
+                                                <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14" />
+                                                <polyline points="22 4 12 14.01 9 11.01" />
+                                            </svg>
+                                        )}
+                                        {stat.icon === "close" && (
+                                            <svg
+                                                width="20"
+                                                height="20"
+                                                viewBox="0 0 24 24"
+                                                fill="none"
+                                                stroke="currentColor"
+                                                stroke-width="2.5"
+                                            >
+                                                <circle
+                                                    cx="12"
+                                                    cy="12"
+                                                    r="10"
+                                                />
+                                                <line
+                                                    x1="15"
+                                                    y1="9"
+                                                    x2="9"
+                                                    y2="15"
+                                                />
+                                                <line
+                                                    x1="9"
+                                                    y1="9"
+                                                    x2="15"
+                                                    y2="15"
+                                                />
+                                            </svg>
+                                        )}
+                                    </div>
+                                </div>
+                            ))
+                        }
+                    </div>
+                </section>
+
+                <section class="history-table-section shadow-soft">
+                    <div class="table-controls">
+                        <div class="table-tabs">
+                            <button class="t-tab active"
+                                >SOLICITUDES DE PERMISO</button
+                            >
+                            <button class="t-tab">POSTULACIONES DE TURNO</button
+                            >
+                        </div>
+
+                        <div class="table-tools">
+                            <div class="h-search-box">
+                                <svg
+                                    width="18"
+                                    height="18"
+                                    viewBox="0 0 24 24"
+                                    fill="none"
+                                    stroke="currentColor"
+                                    stroke-width="2.5"
+                                    ><circle cx="11" cy="11" r="8"
+                                    ></circle><line
+                                        x1="21"
+                                        y1="21"
+                                        x2="16.65"
+                                        y2="16.65"></line></svg
+                                >
+                                <input
+                                    type="text"
+                                    placeholder="Buscar por nombre, código..."
+                                />
+                            </div>
+                            <button
+                                class="btn-filter-simple"
+                                id="btn-open-filters"
+                            >
+                                <svg
+                                    width="16"
+                                    height="16"
+                                    viewBox="0 0 24 24"
+                                    fill="none"
+                                    stroke="currentColor"
+                                    stroke-width="2.5"
+                                    ><line x1="4" y1="21" x2="4" y2="14"
+                                    ></line><line x1="4" y1="10" x2="4" y2="3"
+                                    ></line><line
+                                        x1="12"
+                                        y1="21"
+                                        x2="12"
+                                        y2="12"></line><line
+                                        x1="12"
+                                        y1="8"
+                                        x2="12"
+                                        y2="3"></line><line
+                                        x1="20"
+                                        y1="21"
+                                        x2="20"
+                                        y2="16"></line><line
+                                        x1="20"
+                                        y1="12"
+                                        x2="20"
+                                        y2="3"></line><line
+                                        x1="2"
+                                        y1="14"
+                                        x2="6"
+                                        y2="14"></line><line
+                                        x1="10"
+                                        y1="8"
+                                        x2="14"
+                                        y2="8"></line><line
+                                        x1="18"
+                                        y1="16"
+                                        x2="22"
+                                        y2="16"></line></svg
+                                >
+                                FILTROS
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="history-table-container">
+                        <table class="history-table">
+                            <thead>
+                                <tr>
+                                    <th>EMPLEADO</th>
+                                    <th>SOLICITUD</th>
+                                    <th>FECHAS</th>
+                                    <th>ESTADO</th>
+                                    <th></th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {
+                                    solicitudes.map((sol) => (
+                                        <tr class="history-row">
+                                            <td>
+                                                <div class="h-user-cell">
+                                                    <div class="h-avatar">
+                                                        {sol.iniciales}
+                                                    </div>
+                                                    <div class="h-user-info">
+                                                        <span class="user-name">
+                                                            {sol.nombre}
+                                                        </span>
+                                                        <span class="user-id">
+                                                            {sol.id}
+                                                        </span>
+                                                    </div>
+                                                </div>
+                                            </td>
+                                            <td>
+                                                <div class="h-req-cell">
+                                                    <span class="req-type">
+                                                        {sol.tipo}
+                                                    </span>
+                                                    <span class="req-date">
+                                                        <svg
+                                                            width="12"
+                                                            height="12"
+                                                            viewBox="0 0 24 24"
+                                                            fill="none"
+                                                            stroke="currentColor"
+                                                            stroke-width="2.5"
+                                                        >
+                                                            <>
+                                                                <circle
+                                                                    cx="12"
+                                                                    cy="12"
+                                                                    r="10"
+                                                                />
+                                                                <polyline points="12 6 12 12 16 14" />
+                                                            </>
+                                                        </svg>
+                                                        {sol.registro}
+                                                    </span>
+                                                </div>
+                                            </td>
+                                            <td>
+                                                <div class="h-dates-cell">
+                                                    {sol.fechas.map((date) => (
+                                                        <span class="date-badge">
+                                                            {date}
+                                                        </span>
+                                                    ))}
+                                                </div>
+                                            </td>
+                                            <td>
+                                                <span class="status-badge-v3 pending">
+                                                    <svg
+                                                        width="12"
+                                                        height="12"
+                                                        viewBox="0 0 24 24"
+                                                        fill="none"
+                                                        stroke="currentColor"
+                                                        stroke-width="3"
+                                                    >
+                                                        <>
+                                                            <circle
+                                                                cx="12"
+                                                                cy="12"
+                                                                r="10"
+                                                            />
+                                                            <polyline points="12 6 12 12 16 14" />
+                                                        </>
+                                                    </svg>
+                                                    {sol.estado}
+                                                </span>
+                                            </td>
+                                            <td>
+                                                <button class="btn-row-action">
+                                                    <svg
+                                                        width="18"
+                                                        height="18"
+                                                        viewBox="0 0 24 24"
+                                                        fill="none"
+                                                        stroke="currentColor"
+                                                        stroke-width="2.5"
+                                                    >
+                                                        <polyline points="9 18 15 12 9 6" />
+                                                    </svg>
+                                                </button>
+                                            </td>
+                                        </tr>
+                                    ))
+                                }
+                            </tbody>
+                        </table>
+                    </div>
+                </section>
+            </div>
+        </main>
+    </div>
+
+    <ModalDetalleSolicitud />
+    <ModalFiltros />
+</LayoutPrincipal>
+
+<style>
+    .admin-wrapper {
+        display: flex;
+        height: 100vh;
+        background: #f8fafc;
+        overflow: hidden;
+    }
+
+    .main-content {
+        flex: 1;
+        display: flex;
+        flex-direction: column;
+        overflow: hidden;
+    }
+
+    .content-scroll {
+        flex: 1;
+        padding: 40px 50px;
+        overflow-y: auto;
+        display: flex;
+        flex-direction: column;
+        gap: 40px;
+    }
+
+    /* Hero Section */
+    .hero-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 35px;
+    }
+
+    .hero-text h1 {
+        font-size: 1.8rem;
+        font-weight: 950;
+        color: #0f172a;
+        margin: 0;
+        letter-spacing: -1px;
+    }
+
+    .hero-text p {
+        font-size: 0.95rem;
+        color: #64748b;
+        font-weight: 700;
+        margin: 5px 0 0;
+    }
+
+    .hero-actions {
+        display: flex;
+        gap: 15px;
+        align-items: center;
+    }
+
+    .btn-icon-soft {
+        width: 48px;
+        height: 48px;
+        background: white;
+        border: 1px solid #e2e8f0;
+        border-radius: 14px;
+        color: #64748b;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        cursor: pointer;
+        transition: all 0.2s ease;
+    }
+
+    .btn-icon-soft:hover {
+        background: #f1f5f9;
+        color: var(--color-primario);
+        transform: translateY(-2px);
+    }
+
+    .btn-export {
+        background: var(--color-primario);
+        color: white;
+        border: none;
+        height: 48px;
+        padding: 0 25px;
+        border-radius: 14px;
+        font-size: 0.8rem;
+        font-weight: 950;
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        cursor: pointer;
+        box-shadow: 0 10px 20px rgba(76, 194, 83, 0.2);
+        transition: all 0.2s ease;
+    }
+
+    .btn-export:hover {
+        background: #3daf49;
+        transform: translateY(-2px);
+        box-shadow: 0 15px 25px rgba(76, 194, 83, 0.3);
+    }
+
+    /* Stats Grid */
+    .history-stats-grid {
+        display: grid;
+        grid-template-columns: repeat(4, 1fr);
+        gap: 24px;
+    }
+
+    .h-stat-box {
+        background: white;
+        padding: 25px 30px;
+        border-radius: 30px;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        border: 1px solid rgba(0, 0, 0, 0.02);
+    }
+
+    .h-stat-content {
+        display: flex;
+        flex-direction: column;
+        gap: 5px;
+    }
+
+    .h-stat-content label {
+        font-size: 0.65rem;
+        font-weight: 900;
+        color: #94a3b8;
+        letter-spacing: 1px;
+    }
+
+    .h-stat-num {
+        font-size: 2.2rem;
+        font-weight: 950;
+        color: #0f172a;
+        line-height: 1;
+    }
+
+    .h-stat-icon-circle {
+        width: 52px;
+        height: 52px;
+        border-radius: 18px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+    }
+
+    /* Table Section */
+    .history-table-section {
+        background: white;
+        border-radius: 40px;
+        padding: 40px;
+        border: 1px solid rgba(0, 0, 0, 0.02);
+    }
+
+    .table-controls {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 35px;
+    }
+
+    .table-tabs {
+        display: flex;
+        background: #f8fafc;
+        padding: 6px;
+        border-radius: 18px;
+        gap: 4px;
+    }
+
+    .t-tab {
+        padding: 12px 24px;
+        border-radius: 14px;
+        border: none;
+        background: transparent;
+        font-size: 0.75rem;
+        font-weight: 950;
+        color: #94a3b8;
+        cursor: pointer;
+        transition: all 0.2s ease;
+    }
+
+    .t-tab.active {
+        background: white;
+        color: var(--color-primario);
+        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.04);
+    }
+
+    .table-tools {
+        display: flex;
+        gap: 15px;
+        align-items: center;
+    }
+
+    .h-search-box {
+        background: #f8fafc;
+        border: 1px solid #e2e8f0;
+        height: 50px;
+        width: 320px;
+        border-radius: 16px;
+        display: flex;
+        align-items: center;
+        padding: 0 18px;
+        gap: 12px;
+        color: #94a3b8;
+    }
+
+    .h-search-box input {
+        border: none;
+        background: transparent;
+        outline: none;
+        font-size: 0.85rem;
+        font-weight: 700;
+        color: #1e293b;
+        width: 100%;
+    }
+
+    .btn-filter-simple {
+        height: 50px;
+        padding: 0 20px;
+        background: white;
+        border: 1px solid #e2e8f0;
+        border-radius: 16px;
+        font-size: 0.7rem;
+        font-weight: 950;
+        color: #1e293b;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        cursor: pointer;
+    }
+
+    /* Table Styles */
+    .history-table-container {
+        overflow-x: auto;
+    }
+
+    .history-table {
+        width: 100%;
+        border-collapse: collapse;
+    }
+
+    .history-table th {
+        text-align: left;
+        padding: 15px 20px;
+        font-size: 0.65rem;
+        font-weight: 900;
+        color: #94a3b8;
+        letter-spacing: 1px;
+        border-bottom: 2px solid #f8fafc;
+    }
+
+    .history-row {
+        border-bottom: 1px solid #f8fafc;
+        transition: all 0.2s ease;
+    }
+
+    .history-row:hover {
+        background: #f8fafc;
+    }
+
+    .history-row td {
+        padding: 22px 20px;
+    }
+
+    .h-user-cell {
+        display: flex;
+        align-items: center;
+        gap: 15px;
+    }
+
+    .h-avatar {
+        width: 44px;
+        height: 44px;
+        background: var(--color-primario);
+        color: white;
+        border-radius: 12px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-weight: 950;
+        font-size: 0.9rem;
+    }
+
+    .h-user-info {
+        display: flex;
+        flex-direction: column;
+    }
+
+    .user-name {
+        font-size: 0.85rem;
+        font-weight: 900;
+        color: #1e293b;
+    }
+
+    .user-id {
+        font-size: 0.7rem;
+        font-weight: 700;
+        color: #94a3b8;
+    }
+
+    .h-req-cell {
+        display: flex;
+        flex-direction: column;
+        gap: 4px;
+    }
+
+    .req-type {
+        font-size: 0.85rem;
+        font-weight: 950;
+        color: #0f172a;
+        text-transform: capitalize;
+    }
+
+    .req-date {
+        font-size: 0.7rem;
+        font-weight: 700;
+        color: #94a3b8;
+        display: flex;
+        align-items: center;
+        gap: 5px;
+    }
+
+    .date-badge {
+        background: #f1f5f9;
+        padding: 6px 14px;
+        border-radius: 8px;
+        font-size: 0.75rem;
+        font-weight: 900;
+        color: #475569;
+    }
+
+    .status-badge-v3 {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        padding: 6px 14px;
+        border-radius: 100px;
+        font-size: 0.7rem;
+        font-weight: 950;
+    }
+
+    .status-badge-v3.pending {
+        background: #fffbeb;
+        color: #d97706;
+    }
+
+    .btn-row-action {
+        width: 38px;
+        height: 38px;
+        border-radius: 10px;
+        border: none;
+        background: transparent;
+        color: #d1d5db;
+        cursor: pointer;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        transition: all 0.2s ease;
+    }
+
+    .history-row:hover .btn-row-action {
+        color: var(--color-primario);
+        background: white;
+        box-shadow: 0 4px 10px rgba(0, 0, 0, 0.05);
+    }
+
+    .shadow-soft {
+        box-shadow: 0 10px 40px rgba(0, 0, 0, 0.02);
+    }
+</style>
+
+<script>
+    import { authService } from "../../services/api.service";
+    import { navigate } from "astro:transitions/client";
+
+    const initFilters = () => {
+        if (!window.location.pathname.includes("/admin/registro-historico"))
+            return;
+
+        const usuario = authService.getUserSession();
+        if (!usuario) {
+            navigate("/login");
+            return;
+        }
+
+        const btnFilters = document.getElementById("btn-open-filters");
+        btnFilters?.addEventListener("click", () => {
+            window.dispatchEvent(new CustomEvent("open-modal-filtros"));
+        });
+
+        // Ocultar loader
+        if (window.hideLoader) {
+            window.hideLoader();
+        }
+    };
+
+    document.addEventListener("astro:page-load", initFilters);
+</script>

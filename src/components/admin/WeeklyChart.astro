@@ -1,0 +1,385 @@
+---
+interface Props {
+    titulo: string;
+    subtitulo: string;
+    semana: { dia: string; fecha: string; valor: number }[];
+}
+
+const { titulo, subtitulo, semana } = Astro.props;
+---
+
+<section class="weekly-section shadow-premium">
+    <header class="weekly-header">
+        <button class="nav-arrow btn-prev-week" aria-label="Semana anterior">
+            <svg
+                width="20"
+                height="20"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2.5"
+                style="pointer-events: none;"
+            >
+                <polyline points="15 18 9 12 15 6"></polyline>
+            </svg>
+        </button>
+        <div class="weekly-title">
+            <h3 id="week-title">{titulo.toUpperCase()}</h3>
+            <span class="week-range" id="week-range">{subtitulo}</span>
+        </div>
+        <button class="nav-arrow btn-next-week" aria-label="Semana siguiente">
+            <svg
+                width="20"
+                height="20"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2.5"
+                style="pointer-events: none;"
+            >
+                <polyline points="9 18 15 12 9 6"></polyline>
+            </svg>
+        </button>
+    </header>
+
+    <div class="chart-wrapper">
+        <!-- Cuadrícula de fondo -->
+        <div class="chart-background-grid">
+            <span></span>
+            <span></span>
+            <span></span>
+            <span></span>
+        </div>
+
+        <div class="chart-grid">
+            {
+                semana.map((d, index) => {
+                    const porcentaje = Math.min((d.valor / 40) * 100, 100);
+
+                    // Parseo robusto del número de día (DD)
+                    let diaNum = "--";
+                    if (d.fecha.includes("/")) {
+                        diaNum = d.fecha.split("/")[0];
+                    } else if (d.fecha.includes("-")) {
+                        // Caso YYYY-MM-DD
+                        const partes = d.fecha.split("-");
+                        diaNum = partes[partes.length - 1];
+                    } else if (!isNaN(Number(d.fecha))) {
+                        diaNum = d.fecha;
+                    }
+
+                    const mesAnio = d.fecha.includes("/")
+                        ? d.fecha.substring(d.fecha.indexOf("/") + 1)
+                        : "";
+
+                    return (
+                        <div
+                            class="chart-day chart-day-container"
+                            data-day={d.dia}
+                            style={`--delay: ${index * 0.1}s; --height: ${porcentaje}%;`}
+                        >
+                            <div class="chart-bar-container">
+                                <div class="bar-tooltip-wrapper">
+                                    <span class="bar-tooltip-value chart-value">
+                                        {d.valor}
+                                    </span>
+                                </div>
+                                <div class="bar-track">
+                                    <div class="bar-fill animate-bar">
+                                        <div class="bar-glow" />
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="chart-label">
+                                <span class="day-name">{d.dia}</span>
+                                <div class="day-date-container chart-date">
+                                    <span class="day-num">{diaNum}</span>
+                                    {mesAnio && (
+                                        <span class="day-month-year">
+                                            {mesAnio}
+                                        </span>
+                                    )}
+                                </div>
+                            </div>
+                        </div>
+                    );
+                })
+            }
+        </div>
+    </div>
+</section>
+
+<style>
+    .weekly-section {
+        background: white;
+        padding: 45px 40px;
+        border-radius: 40px;
+        display: flex;
+        flex-direction: column;
+        gap: 45px;
+        border: 1px solid rgba(0, 0, 0, 0.02);
+        transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+        position: relative;
+    }
+
+    .weekly-section:hover {
+        box-shadow: 0 30px 60px rgba(0, 0, 0, 0.05);
+        transform: translateY(-2px);
+    }
+
+    .weekly-header {
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        gap: 50px;
+        position: relative;
+        z-index: 2;
+    }
+
+    .nav-arrow {
+        width: 48px;
+        height: 48px;
+        background: white;
+        border: 1px solid #f1f5f9;
+        border-radius: 16px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: #94a3b8;
+        cursor: pointer;
+        transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        box-shadow: 0 4px 10px rgba(0, 0, 0, 0.02);
+    }
+
+    .nav-arrow:hover {
+        color: var(--color-primario);
+        border-color: var(--color-primario-soft);
+        transform: scale(1.05);
+        box-shadow: 0 10px 20px rgba(0, 0, 0, 0.05);
+    }
+
+    .weekly-title {
+        text-align: center;
+        display: flex;
+        flex-direction: column;
+        gap: 6px;
+    }
+
+    .weekly-title h3 {
+        font-size: 1.1rem;
+        font-weight: 950;
+        margin: 0;
+        color: #0f172a;
+        letter-spacing: 1.5px;
+    }
+
+    .week-range {
+        font-size: 0.8rem;
+        font-weight: 700;
+        color: #94a3b8;
+        letter-spacing: 0.5px;
+    }
+
+    .chart-wrapper {
+        position: relative;
+        height: 280px;
+        padding-top: 40px;
+        display: flex;
+        align-items: flex-end;
+    }
+
+    /* Grid de fondo elegante */
+    .chart-background-grid {
+        position: absolute;
+        top: 40px;
+        left: 0;
+        right: 0;
+        bottom: 70px; /* Ajustado para la alineación */
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
+        pointer-events: none;
+    }
+
+    .chart-background-grid span {
+        width: 100%;
+        height: 1px;
+        background: radial-gradient(
+            circle,
+            rgba(226, 232, 240, 0.6) 0%,
+            transparent 100%
+        );
+    }
+
+    .chart-grid {
+        display: grid;
+        grid-template-columns: repeat(7, 1fr);
+        gap: 20px;
+        width: 100%;
+        height: 100%;
+        position: relative;
+        z-index: 1;
+        align-items: flex-end;
+    }
+
+    .chart-day {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 20px;
+        height: 100%;
+        justify-content: flex-end;
+    }
+
+    .chart-bar-container {
+        width: 100%;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 15px;
+        position: relative;
+        flex: 1;
+        justify-content: flex-end;
+    }
+
+    .bar-tooltip-wrapper {
+        opacity: 0.7;
+        transform: translateY(0);
+        transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+    }
+
+    .chart-day:hover .bar-tooltip-wrapper {
+        opacity: 1;
+        transform: translateY(-5px);
+    }
+
+    .bar-tooltip-value {
+        background: var(--color-primario);
+        color: white;
+        font-size: 0.75rem;
+        font-weight: 950;
+        padding: 4px 12px;
+        border-radius: 10px;
+        position: relative;
+        border: none;
+        box-shadow: 0 4px 10px rgba(76, 194, 83, 0.2);
+    }
+
+    .chart-day:hover .bar-tooltip-value {
+        transform: scale(1.1);
+        box-shadow: 0 8px 15px rgba(76, 194, 83, 0.3);
+    }
+
+    .bar-track {
+        width: 48px;
+        height: 160px;
+        background: #f8fafc;
+        border-radius: 20px;
+        position: relative;
+        overflow: hidden;
+        border: 1px solid rgba(0, 0, 0, 0.01);
+    }
+
+    .bar-fill {
+        width: 100%;
+        position: absolute;
+        bottom: 0;
+        left: 0;
+        background: linear-gradient(to top, var(--color-primario), #3db054);
+        border-radius: 20px;
+        height: 0;
+    }
+
+    .animate-bar {
+        animation: fillUp 1.2s cubic-bezier(0.23, 1, 0.32, 1) forwards;
+        animation-delay: var(--delay);
+    }
+
+    @keyframes fillUp {
+        from {
+            height: 0;
+        }
+        to {
+            height: var(--height);
+        }
+    }
+
+    .bar-glow {
+        position: absolute;
+        top: 0;
+        left: 0;
+        right: 0;
+        height: 40px;
+        background: linear-gradient(
+            to bottom,
+            rgba(255, 255, 255, 0.3),
+            transparent
+        );
+        border-radius: 20px 20px 0 0;
+    }
+
+    .chart-day:hover .bar-fill {
+        filter: brightness(1.05) saturate(1.1);
+        box-shadow: 0 0 25px rgba(76, 194, 83, 0.4);
+    }
+
+    .chart-label {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 4px;
+        padding-top: 10px;
+    }
+
+    .day-name {
+        font-size: 0.7rem;
+        font-weight: 850;
+        color: #94a3b8;
+        text-transform: uppercase;
+        letter-spacing: 1px;
+    }
+
+    .day-num {
+        font-size: 1.05rem;
+        font-weight: 950;
+        color: #0f172a;
+        letter-spacing: -0.5px;
+    }
+
+    .day-date-container {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 0px;
+    }
+
+    .day-month-year {
+        font-size: 0.65rem;
+        font-weight: 600;
+        color: #94a3b8;
+    }
+
+    .shadow-premium {
+        box-shadow: 0 10px 40px rgba(0, 0, 0, 0.03);
+    }
+
+    @media (max-width: 768px) {
+        .bar-track {
+            width: 36px;
+            height: 120px;
+        }
+        .chart-grid {
+            gap: 12px;
+        }
+        .weekly-header {
+            gap: 20px;
+        }
+        .weekly-section {
+            padding: 30px 20px;
+        }
+        .nav-arrow {
+            width: 40px;
+            height: 40px;
+        }
+    }
+</style>

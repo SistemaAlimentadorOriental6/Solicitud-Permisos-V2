@@ -1,0 +1,200 @@
+@import url('https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&display=swap');
+
+:root {
+  /* Paleta sugerida en README-DESING.md */
+  --vs-primary-raw: 76, 194, 83;
+  /* El verde de SAO6 */
+  --color-primario: rgb(var(--vs-primary-raw));
+  --color-primario-soft: rgba(var(--vs-primary-raw), 0.15);
+
+  --color-fondo-app: #ffffff;
+  --color-fondo-soft: #f4f7f8;
+
+  --color-texto-dark: #2c3e50;
+  --color-texto-grey: #a0a6ae;
+
+  /* Radios de borde premium */
+  --radio-pildora: 28px;
+  --radio-tarjeta: 20px;
+  --radio-input: 14px;
+
+  /* Sombras */
+  --sombra-suave: 0px 5px 20px 0px rgba(0, 0, 0, 0.05);
+  --sombra-elevada: 0px 10px 20px -10px rgba(var(--vs-primary-raw), 0.5);
+  --sombra-focus: 0px 5px 20px 0px rgba(var(--vs-primary-raw), 0.15);
+}
+
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+
+::-webkit-scrollbar,
+*::-webkit-scrollbar {
+  display: none;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  font-family: 'Outfit', sans-serif;
+  background-color: var(--color-fondo-soft);
+  color: var(--color-texto-dark);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  overflow-x: hidden;
+  width: 100%;
+}
+
+h1,
+h2,
+h3 {
+  font-weight: 700;
+}
+
+a {
+  text-decoration: none;
+  transition: all 0.25s ease;
+}
+
+input,
+button {
+  font-family: inherit;
+}
+
+/* --- SISTEMA DE TOASTS (DISEÑO PREMIUM) --- */
+.toast-container {
+  position: fixed !important;
+  top: 25px !important;
+  left: 50% !important;
+  transform: translateX(-50%) !important;
+  z-index: 100000 !important;
+  display: flex !important;
+  flex-direction: column !important;
+  gap: 12px !important;
+  width: 90% !important;
+  max-width: 400px !important;
+  pointer-events: none !important;
+}
+
+.toast-notif {
+  background: rgba(255, 255, 255, 0.95) !important;
+  backdrop-filter: blur(15px) saturate(180%) !important;
+  -webkit-backdrop-filter: blur(15px) saturate(180%) !important;
+  padding: 18px 22px !important;
+  border-radius: 24px !important;
+  display: flex !important;
+  align-items: center !important;
+  gap: 16px !important;
+  box-shadow:
+    0 20px 40px rgba(0, 0, 0, 0.1),
+    0 1px 3px rgba(0, 0, 0, 0.05) !important;
+  border: 1px solid rgba(255, 255, 255, 0.3) !important;
+  pointer-events: auto !important;
+  width: 100% !important;
+}
+
+.toast-error {
+  border-left: 6px solid #ff4757 !important;
+}
+
+.toast-exito {
+  border-left: 6px solid #2ed573 !important;
+}
+
+.toast-icon {
+  flex-shrink: 0 !important;
+  width: 40px !important;
+  height: 40px !important;
+  border-radius: 12px !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+}
+
+.toast-error .toast-icon {
+  background: rgba(255, 71, 87, 0.1) !important;
+  color: #ff4757 !important;
+}
+
+.toast-exito .toast-icon {
+  background: rgba(46, 213, 115, 0.1) !important;
+  color: #2ed573 !important;
+}
+
+.toast-content {
+  display: flex !important;
+  flex-direction: column !important;
+  gap: 2px !important;
+}
+
+.toast-title {
+  font-weight: 800 !important;
+  color: #2d3436 !important;
+  font-size: 1.05rem !important;
+  margin: 0 !important;
+}
+
+.toast-mensaje {
+  font-size: 0.9rem !important;
+  color: #636e72 !important;
+  line-height: 1.4 !important;
+  margin: 0 !important;
+  font-weight: 500 !important;
+}
+
+.animar-entrada-toast {
+  animation: toast-entrada 0.5s cubic-bezier(0.22, 1, 0.36, 1) forwards !important;
+}
+
+.toast-salida {
+  animation: toast-salida 0.4s cubic-bezier(0.22, 1, 0.36, 1) forwards !important;
+}
+
+@keyframes toast-entrada {
+  from {
+    opacity: 0;
+    transform: translateY(-20px) scale(0.9);
+    filter: blur(8px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+    filter: blur(0);
+  }
+}
+
+@keyframes toast-salida {
+  from {
+    opacity: 1;
+    transform: scale(1);
+  }
+
+  to {
+    opacity: 0;
+    transform: scale(0.9) translateY(-10px);
+    filter: blur(8px);
+  }
+}
+
+/* Spinner SAO */
+.spinner-sao {
+  width: 20px;
+  height: 20px;
+  border: 3px solid rgba(255, 255, 255, 0.3);
+  border-top-color: white;
+  border-radius: 50%;
+  animation: spin-sao 0.8s linear infinite;
+}
+
+@keyframes spin-sao {
+  to {
+    transform: rotate(360deg);
+  }
+}

@@ -1,0 +1,190 @@
+---
+interface Props {
+    activeTab?: "inicio" | "permisos" | "solicitudes" | "reglamento";
+}
+
+const { activeTab = "inicio" } = Astro.props;
+---
+
+<nav class="bottom-nav">
+    <div class="contenedor-pildora">
+        <a
+            href="/inicio"
+            class={`item-nav ${activeTab === "inicio" ? "activo" : ""}`}
+        >
+            <div class="icono-nav">
+                <svg
+                    width="20"
+                    height="20"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="2"
+                >
+                    <path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"
+                    ></path>
+                    <polyline points="9 22 9 12 15 12 15 22"></polyline>
+                </svg>
+            </div>
+            <span class="label-nav">INICIO</span>
+        </a>
+
+        <a
+            href="/permisos"
+            class={`item-nav ${activeTab === "permisos" ? "activo" : ""}`}
+        >
+            <div class="icono-nav">
+                <svg
+                    width="20"
+                    height="20"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="2"
+                >
+                    <path
+                        d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"
+                    ></path>
+                    <polyline points="14 2 14 8 20 8"></polyline>
+                </svg>
+            </div>
+            <span class="label-nav">PERMISOS</span>
+        </a>
+
+        <a
+            href="/solicitudes"
+            class={`item-nav ${activeTab === "solicitudes" ? "activo" : ""}`}
+        >
+            <div class="icono-nav">
+                <svg
+                    width="20"
+                    height="20"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="2"
+                >
+                    <line x1="8" y1="6" x2="21" y2="6"></line>
+                    <line x1="8" y1="12" x2="21" y2="12"></line>
+                    <line x1="8" y1="18" x2="21" y2="18"></line>
+                </svg>
+            </div>
+            <span class="label-nav">SOLICITUDES</span>
+        </a>
+
+        <a
+            href="/reglamento-interno"
+            class={`item-nav ${activeTab === "reglamento" ? "activo" : ""}`}
+        >
+            <div class="icono-nav">
+                <svg
+                    width="20"
+                    height="20"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="2"
+                >
+                    <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"
+                    ></path>
+                </svg>
+            </div>
+            <span class="label-nav">REGLAMENTO</span>
+        </a>
+    </div>
+</nav>
+
+<style>
+    .bottom-nav {
+        position: fixed;
+        bottom: 0;
+        left: 0;
+        right: 0;
+        z-index: 1000;
+        background: #ffffff;
+        border-top: 1px solid rgba(0, 0, 0, 0.05);
+        padding-bottom: env(safe-area-inset-bottom);
+        height: calc(75px + env(safe-area-inset-bottom));
+        display: flex;
+        align-items: center;
+        box-shadow: 0 -10px 40px rgba(0, 0, 0, 0.02);
+    }
+
+    .contenedor-pildora {
+        width: 100%;
+        max-width: 800px;
+        margin: 0 auto;
+        display: grid;
+        grid-template-columns: repeat(4, 1fr);
+        height: 100%;
+    }
+
+    .item-nav {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: 6px;
+        text-decoration: none;
+        color: #71717a;
+        transition: all 0.25s ease;
+        position: relative;
+    }
+
+    .icono-nav {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        width: 64px;
+        height: 32px;
+        border-radius: 20px;
+        transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+        color: inherit;
+    }
+
+    .label-nav {
+        font-size: 0.7rem;
+        font-weight: 600;
+        letter-spacing: 0.2px;
+        transition: all 0.25s ease;
+    }
+
+    /* --- ESTADO ACTIVO (Premium Navigation Bar) --- */
+    .item-nav.activo {
+        color: var(--color-texto-dark);
+        pointer-events: none;
+        cursor: default;
+    }
+
+    .item-nav.activo .icono-nav {
+        background: var(--color-primario-soft);
+        color: var(--color-primario);
+    }
+
+    .item-nav.activo .label-nav {
+        color: var(--color-primario);
+        font-weight: 800;
+    }
+
+    /* Efecto Hover */
+    .item-nav:hover:not(.activo) {
+        color: var(--color-texto-dark);
+    }
+
+    .item-nav:hover:not(.activo) .icono-nav {
+        background: #f4f4f5;
+    }
+
+    @media (max-width: 600px) {
+        .bottom-nav {
+            height: calc(65px + env(safe-area-inset-bottom));
+        }
+        .icono-nav {
+            width: 50px;
+            height: 28px;
+        }
+        .label-nav {
+            font-size: 0.65rem;
+        }
+    }
+</style>
